@@ -1,0 +1,386 @@
+import { DampedScrollEngine } from './scrollEngine.js';
+import { ContourField } from './contourField.js';
+import { HologramHero } from './hologramHero.js';
+import { LinearAlgebraCanvas } from './linearAlgebraCanvas.js';
+
+// =========================================================================
+// 1. Opening Museum Curtain Preloader
+// =========================================================================
+function runPreloader() {
+  const preloader = document.getElementById('preloader');
+  const countEl = document.getElementById('preloader-count');
+  const fillEl = document.getElementById('preloader-fill');
+  const detEl = document.getElementById('preloader-det');
+  if (!preloader) return;
+
+  let progress = 0;
+  const start = performance.now();
+  const duration = 950;
+
+  const tick = (now) => {
+    const t = Math.min(1, (now - start) / duration);
+    // Smooth easeOutExpo
+    progress = t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
+    const pct = Math.round(progress * 100);
+    countEl.textContent = String(pct).padStart(3, '0');
+    fillEl.style.width = `${pct}%`;
+    detEl.textContent = `det(I) = ${(0.12 + 0.88 * progress).toFixed(3)}`;
+
+    if (t < 1) {
+      requestAnimationFrame(tick);
+    } else {
+      setTimeout(() => preloader.classList.add('is-done'), 180);
+    }
+  };
+  requestAnimationFrame(tick);
+}
+
+// =========================================================================
+// 2. Initialize Core Engines
+// =========================================================================
+runPreloader();
+
+const scrollEngine = new DampedScrollEngine({ lambda: 6.8, wheelMultiplier: 1.05 });
+const contourField = new ContourField(document.getElementById('contour-canvas'));
+const hologramHero = new HologramHero(document.getElementById('hologram-canvas'));
+
+// Hero cursor telemetry
+const heroCoordEl = document.getElementById('hero-cursor-coord');
+window.addEventListener(
+  'pointermove',
+  (e) => {
+    if (!heroCoordEl) return;
+    const nx = ((e.clientX / Math.max(1, window.innerWidth)) * 2 - 1).toFixed(2);
+    const ny = (-(e.clientY / Math.max(1, window.innerHeight)) * 2 + 1).toFixed(2);
+    heroCoordEl.textContent = `x: ${nx >= 0 ? '+' : ''}${nx}  y: ${ny >= 0 ? '+' : ''}${ny}`;
+  },
+  { passive: true }
+);
+
+// =========================================================================
+// 3. Curtain Navigation Menu & Smooth Damped Anchor Scrolling
+// =========================================================================
+const menuToggle = document.getElementById('menu-toggle');
+const curtainMenu = document.getElementById('curtain-menu');
+
+function setMenuOpen(open) {
+  curtainMenu.classList.toggle('is-open', open);
+  curtainMenu.setAttribute('aria-hidden', String(!open));
+  menuToggle.setAttribute('aria-expanded', String(open));
+  scrollEngine.setLocked(open);
+}
+
+menuToggle?.addEventListener('click', () => {
+  setMenuOpen(!curtainMenu.classList.contains('is-open'));
+});
+
+document.querySelectorAll('[data-scroll-to]').forEach((btn) => {
+  btn.addEventListener('click', (e) => {
+    e.preventDefault();
+    const target = btn.getAttribute('data-scroll-to');
+    if (curtainMenu.classList.contains('is-open')) setMenuOpen(false);
+    scrollEngine.scrollTo(target);
+  });
+});
+
+// =========================================================================
+// 4. Interactive Linear Algebra Exhibition Plates (Act III)
+// =========================================================================
+const canvases = [];
+
+// Plate 01: Basis & Span
+const plate1 = new LinearAlgebraCanvas(document.getElementById('canvas-plate-1'), {
+  mode: 'basis',
+  initialMatrix: [1.2, 0.4, 0.2, 1.1],
+  onChange: ({ a, b, c, d, analysis }) => {
+    const wrap = document.getElementById('telemetry-plate-1');
+    if (!wrap) return;
+    wrap.querySelector('[data-field="i"]').textContent = `[${a.toFixed(2)}, ${c.toFixed(2)}]`;
+    wrap.querySelector('[data-field="j"]').textContent = `[${b.toFixed(2)}, ${d.toFixed(2)}]`;
+    const rankEl = wrap.querySelector('[data-field="rank"]');
+    rankEl.textContent = analysis.rank === 2 ? 'DIM 2 · ℝ²' : analysis.rank === 1 ? 'COLLAPSED · ℝ¹' : 'ORIGIN · 0';
+    rankEl.className = `tele-val ${analysis.rank < 2 ? 'crimson-text' : 'klein-text'}`;
+  },
+});
+canvases.push(plate1);
+
+// Plate 02: Matrix as Linear Map
+const plate2 = new LinearAlgebraCanvas(document.getElementById('canvas-plate-2'), {
+  mode: 'matrix',
+  initialMatrix: [1.0, 0.8, 0.0, 1.0],
+  onChange: ({ a, b, c, d }) => {
+    const wrap = document.getElementById('telemetry-plate-2');
+    if (!wrap) return;
+    wrap.querySelector('[data-field="a"]').textContent = a.toFixed(2);
+    wrap.querySelector('[data-field="b"]').textContent = b.toFixed(2);
+    wrap.querySelector('[data-field="c"]').textContent = c.toFixed(2);
+    wrap.querySelector('[data-field="d"]').textContent = d.toFixed(2);
+  },
+});
+canvases.push(plate2);
+
+// Plate 03: Determinant
+const plate3 = new LinearAlgebraCanvas(document.getElementById('canvas-plate-3'), {
+  mode: 'determinant',
+  initialMatrix: [1.5, 0.3, 0.0, 1.0],
+  showArea: true,
+  onChange: ({ analysis }) => {
+    const wrap = document.getElementById('telemetry-plate-3');
+    if (!wrap) return;
+    const detEl = wrap.querySelector('[data-field="det"]');
+    const orientEl = wrap.querySelector('[data-field="orient"]');
+    const sign = analysis.det > 0 ? '+' : '';
+    detEl.textContent = `${sign}${analysis.det.toFixed(2)}`;
+    if (Math.abs(analysis.det) < 0.03) {
+      detEl.className = 'tele-val big-det crimson-text';
+      orientEl.textContent = 'SINGULAR (COLLAPSED)';
+    } else if (analysis.det > 0) {
+      detEl.className = 'tele-val big-det klein-text';
+      orientEl.textContent = 'PRESERVED (+)';
+    } else {
+      detEl.className = 'tele-val big-det crimson-text';
+      orientEl.textContent = 'FLIPPED (−)';
+    }
+  },
+});
+canvases.push(plate3);
+
+// Plate 04: Eigenvectors
+const plate4 = new LinearAlgebraCanvas(document.getElementById('canvas-plate-4'), {
+  mode: 'eigen',
+  initialMatrix: [1.8, 0.4, 0.2, 0.7],
+  showEigen: true,
+  onChange: ({ analysis }) => {
+    const wrap = document.getElementById('telemetry-plate-4');
+    if (!wrap) return;
+    const l1El = wrap.querySelector('[data-field="l1"]');
+    const l2El = wrap.querySelector('[data-field="l2"]');
+    const stEl = wrap.querySelector('[data-field="eigStatus"]');
+    if (analysis.disc > 1e-4) {
+      l1El.textContent = analysis.l1.toFixed(2);
+      l2El.textContent = analysis.l2.toFixed(2);
+      stEl.textContent = '2 REAL AXES';
+      stEl.className = 'tele-val klein-text';
+    } else if (analysis.disc >= -1e-4) {
+      l1El.textContent = analysis.l1.toFixed(2);
+      l2El.textContent = analysis.l1.toFixed(2);
+      stEl.textContent = '1 REPEATED AXIS';
+      stEl.className = 'tele-val';
+    } else {
+      l1El.textContent = 'COMPLEX';
+      l2El.textContent = 'CONJUGATE';
+      stEl.textContent = '0 REAL AXES';
+      stEl.className = 'tele-val crimson-text';
+    }
+  },
+});
+canvases.push(plate4);
+
+// Plate preset buttons
+const platePresets = {
+  '1:standard': [plate1, [1, 0, 0, 1]],
+  '1:oblique': [plate1, [1.4, 0.7, 0.3, 1.1]],
+  '1:collapse': [plate1, [1.5, -0.75, 1.0, -0.5]],
+  '2:shear': [plate2, [1, 1.0, 0, 1]],
+  '2:rotate45': [plate2, [0.71, -0.71, 0.71, 0.71]],
+  '2:scale': [plate2, [1.8, 0, 0, 0.65]],
+  '3:expand': [plate3, [1.5, 0, 0, 1.5]],
+  '3:flip': [plate3, [-1.0, 0.2, 0.2, 1.0]],
+  '3:zero': [plate3, [1.2, 0.6, 0.8, 0.4]],
+  '4:squeeze': [plate4, [1.9, 0.0, 0.0, 0.55]],
+  '4:shear': [plate4, [1.0, 1.1, 0.0, 1.0]],
+  '4:rotate': [plate4, [0.5, -0.87, 0.87, 0.5]],
+};
+
+document.querySelectorAll('[data-plate-preset]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const entry = platePresets[btn.getAttribute('data-plate-preset')];
+    if (entry) entry[0].setMatrix(...entry[1]);
+  });
+});
+
+// =========================================================================
+// 5. Act IV: Transform Lab Sandbox
+// =========================================================================
+const matInputs = {
+  a: document.getElementById('mat-a'),
+  b: document.getElementById('mat-b'),
+  c: document.getElementById('mat-c'),
+  d: document.getElementById('mat-d'),
+};
+const tSlider = document.getElementById('sandbox-t');
+const tBadge = document.getElementById('sandbox-t-badge');
+const playBtn = document.getElementById('sandbox-play');
+
+let labAnimating = false;
+let labAnimStart = 0;
+
+const sandboxCanvas = new LinearAlgebraCanvas(document.getElementById('sandbox-canvas'), {
+  mode: 'sandbox',
+  initialMatrix: [1.4, 0.6, -0.3, 1.2],
+  showArea: true,
+  showCircle: true,
+  showEigen: true,
+  onChange: ({ a, b, c, d, analysis }) => {
+    if (document.activeElement !== matInputs.a) matInputs.a.value = a.toFixed(2);
+    if (document.activeElement !== matInputs.b) matInputs.b.value = b.toFixed(2);
+    if (document.activeElement !== matInputs.c) matInputs.c.value = c.toFixed(2);
+    if (document.activeElement !== matInputs.d) matInputs.d.value = d.toFixed(2);
+
+    const detEl = document.getElementById('lab-det');
+    const trEl = document.getElementById('lab-trace');
+    const rkEl = document.getElementById('lab-rank');
+    const eigEl = document.getElementById('lab-eig');
+    if (detEl) {
+      detEl.textContent = `${analysis.det > 0 ? '+' : ''}${analysis.det.toFixed(2)}`;
+      detEl.className = analysis.det <= 0.02 ? 'crimson-text' : 'klein-text';
+    }
+    if (trEl) trEl.textContent = `${analysis.trace > 0 ? '+' : ''}${analysis.trace.toFixed(2)}`;
+    if (rkEl) rkEl.textContent = String(analysis.rank);
+    if (eigEl) eigEl.textContent = analysis.eigenSummary;
+  },
+});
+canvases.push(sandboxCanvas);
+
+const syncInputsToSandbox = () => {
+  const a = parseFloat(matInputs.a.value) || 0;
+  const b = parseFloat(matInputs.b.value) || 0;
+  const c = parseFloat(matInputs.c.value) || 0;
+  const d = parseFloat(matInputs.d.value) || 0;
+  sandboxCanvas.setMatrix(a, b, c, d);
+};
+Object.values(matInputs).forEach((inp) => inp?.addEventListener('input', syncInputsToSandbox));
+
+tSlider?.addEventListener('input', () => {
+  labAnimating = false;
+  const val = parseFloat(tSlider.value);
+  sandboxCanvas.setT(val);
+  tBadge.textContent = `t = ${val.toFixed(2)}`;
+});
+
+playBtn?.addEventListener('click', () => {
+  labAnimating = true;
+  labAnimStart = performance.now();
+  sandboxCanvas.setT(0);
+});
+
+const labPresets = {
+  identity: [1, 0, 0, 1],
+  rotate60: [0.5, -0.87, 0.87, 0.5],
+  shear: [1.0, 1.15, 0.0, 1.0],
+  squeeze: [1.8, 0.0, 0.0, 0.56],
+  reflect: [-1.0, 0.0, 0.0, 1.0],
+  singular: [1.2, 0.6, 0.8, 0.4],
+};
+
+document.querySelectorAll('[data-lab-preset]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const m = labPresets[btn.getAttribute('data-lab-preset')];
+    if (!m) return;
+    sandboxCanvas.setMatrix(...m);
+    labAnimating = true;
+    labAnimStart = performance.now();
+    sandboxCanvas.setT(0);
+  });
+});
+
+document.getElementById('toggle-circle')?.addEventListener('change', (e) => {
+  sandboxCanvas.showCircle = e.target.checked;
+});
+document.getElementById('toggle-eigen')?.addEventListener('change', (e) => {
+  sandboxCanvas.showEigen = e.target.checked;
+});
+document.getElementById('toggle-area')?.addEventListener('change', (e) => {
+  sandboxCanvas.showArea = e.target.checked;
+});
+
+// =========================================================================
+// 6. Scroll Choreography (Vertical ↓ → Horizontal → → Vertical ↓) + Main Loop
+// =========================================================================
+const hudHeader = document.querySelector('.hud-header');
+const hudSection = document.getElementById('hud-section');
+const hudAxis = document.getElementById('hud-axis');
+const hudVel = document.getElementById('hud-velocity');
+const hudProg = document.getElementById('hud-progress');
+const hudProgBar = document.getElementById('hud-progress-bar');
+
+const manifestoEl = document.getElementById('manifesto');
+const galleryRunway = document.getElementById('gallery-runway');
+const galleryTrack = document.getElementById('gallery-track');
+const galleryRailFill = document.getElementById('gallery-rail-fill');
+const galleryIndicator = document.getElementById('gallery-plate-indicator');
+const sandboxEl = document.getElementById('sandbox');
+const colophonEl = document.querySelector('.colophon');
+
+let horizontalX = 0;
+
+scrollEngine.onUpdate(({ scrollY, velocity, progress, dt }) => {
+  // 1. Feed damped scroll state into ambient contour field & holographic hero
+  contourField.setScrollState(scrollY, velocity);
+  hologramHero.setScrollProgress(scrollY);
+
+  // 2. Update HUD Telemetry
+  hudVel.textContent = `v ${Math.abs(velocity).toFixed(0).padStart(4, '0')}`;
+  hudProg.textContent = `${String(Math.round(progress * 100)).padStart(2, '0')}%`;
+  hudProgBar.style.width = `${(progress * 100).toFixed(2)}%`;
+
+  // 3. Pinned Horizontal Gallery Calculation (先往下 → 再往右 → 再往下)
+  const runwayTop = galleryRunway.offsetTop;
+  const runwayScrollable = Math.max(1, galleryRunway.offsetHeight - window.innerHeight);
+  const rawHorizProgress = (scrollY - runwayTop) / runwayScrollable;
+  const horizProgress = Math.max(0, Math.min(1, rawHorizProgress));
+
+  const maxTranslate = Math.max(0, galleryTrack.scrollWidth - window.innerWidth + 48);
+  const targetX = horizProgress * maxTranslate;
+  // Subtle secondary damping on horizontal track + restrained inertia skew
+  horizontalX += (targetX - horizontalX) * (1 - Math.exp(-14 * dt));
+  const skew = Math.max(-2.2, Math.min(2.2, (velocity / 1800) * (rawHorizProgress > 0 && rawHorizProgress < 1 ? 1 : 0)));
+
+  galleryTrack.style.transform = `translate3d(${-horizontalX.toFixed(2)}px, 0, 0) skewX(${skew.toFixed(2)}deg)`;
+  galleryRailFill.style.width = `${(horizProgress * 100).toFixed(2)}%`;
+
+  const plateIdx = Math.min(4, Math.floor(horizProgress * 4) + 1);
+  galleryIndicator.textContent = `PLATE 0${plateIdx} / 04`;
+
+  // 4. Active Section & Dark/Light Header Contrast Adaptation
+  const manTop = manifestoEl.offsetTop - 90;
+  const sandTop = sandboxEl.offsetTop - 120;
+  const colTop = colophonEl.offsetTop - 90;
+
+  const isDarkBand = (scrollY >= manTop && scrollY < runwayTop - 40) || scrollY >= colTop;
+  hudHeader.classList.toggle('is-dark', isDarkBand);
+
+  if (scrollY < manTop) {
+    hudSection.textContent = '01 / OVERTURE';
+    hudAxis.textContent = 'AXIS: Y ↓';
+  } else if (scrollY < runwayTop - 20) {
+    hudSection.textContent = '02 / MANIFESTO';
+    hudAxis.textContent = 'AXIS: Y ↓';
+  } else if (scrollY < sandTop) {
+    hudSection.textContent = `03 / EXHIBITION (0${plateIdx})`;
+    hudAxis.textContent = 'AXIS: X →';
+  } else {
+    hudSection.textContent = '04 / TRANSFORM LAB';
+    hudAxis.textContent = 'AXIS: Y ↓';
+  }
+
+  // 5. Render Visual Canvases
+  contourField.render(dt);
+  if (scrollY < window.innerHeight * 1.4) {
+    hologramHero.render(dt);
+  }
+
+  // Sandbox timeline animation
+  if (labAnimating) {
+    const elapsed = (performance.now() - labAnimStart) / 1500;
+    const ease = elapsed >= 1 ? 1 : 1 - Math.pow(1 - elapsed, 3);
+    sandboxCanvas.setT(ease);
+    tSlider.value = ease.toFixed(3);
+    tBadge.textContent = `t = ${ease.toFixed(2)}`;
+    if (elapsed >= 1) labAnimating = false;
+  }
+
+  for (const c of canvases) {
+    c.render(dt);
+  }
+});

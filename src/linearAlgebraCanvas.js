@@ -1,0 +1,471 @@
+/**
+ * Interactive 2D Linear Algebra Geometric Canvas Engine
+ * Supports draggable basis vectors î (Klein Blue) & ĵ (Crimson),
+ * smooth exponential-decay matrix transitions, determinant area visualization,
+ * unit circle deformation, and real-time eigenvector ray computation.
+ */
+
+export function analyzeMatrix(a, b, c, d) {
+  const det = a * d - b * c;
+  const trace = a + d;
+  const disc = trace * trace - 4 * det;
+
+  let rank = 2;
+  if (Math.abs(det) < 0.03) {
+    rank = Math.hypot(a, b, c, d) < 0.03 ? 0 : 1;
+  }
+
+  const eigenVectors = [];
+  let eigenSummary = '';
+  let l1 = null;
+  let l2 = null;
+
+  const findVec = (lambda) => {
+    const m11 = a - lambda;
+    const m12 = b;
+    const m21 = c;
+    const m22 = d - lambda;
+    let vx, vy;
+    if (Math.hypot(m11, m12) >= Math.hypot(m21, m22)) {
+      vx = -m12;
+      vy = m11;
+    } else {
+      vx = -m22;
+      vy = m21;
+    }
+    const len = Math.hypot(vx, vy);
+    if (len < 1e-5) return null;
+    return [vx / len, vy / len];
+  };
+
+  if (disc > 1e-4) {
+    const sq = Math.sqrt(disc);
+    l1 = (trace + sq) / 2;
+    l2 = (trace - sq) / 2;
+    const v1 = findVec(l1);
+    const v2 = findVec(l2);
+    if (v1) eigenVectors.push({ lambda: l1, dir: v1 });
+    if (v2) eigenVectors.push({ lambda: l2, dir: v2 });
+    eigenSummary = `${l1.toFixed(2)}, ${l2.toFixed(2)}`;
+  } else if (disc >= -1e-4) {
+    l1 = trace / 2;
+    l2 = l1;
+    const v1 = findVec(l1);
+    if (v1) {
+      eigenVectors.push({ lambda: l1, dir: v1 });
+    } else if (Math.abs(b) < 1e-4 && Math.abs(c) < 1e-4) {
+      // Scalar multiple of identity: every direction is an eigenvector
+      eigenVectors.push({ lambda: l1, dir: [1, 0] }, { lambda: l1, dir: [0, 1] });
+    }
+    eigenSummary = `${l1.toFixed(2)} (repeated)`;
+  } else {
+    const re = trace / 2;
+    const im = Math.sqrt(-disc) / 2;
+    eigenSummary = `${re.toFixed(2)} ± ${im.toFixed(2)}i`;
+  }
+
+  return { det, trace, rank, disc, l1, l2, eigenVectors, eigenSummary };
+}
+
+export class LinearAlgebraCanvas {
+  constructor(canvas, options = {}) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.mode = options.mode || 'sandbox';
+    this.onChange = options.onChange || (() => {});
+
+    // Matrix A = [[a, b], [c, d]] where col 1 = (a, c) = î, col 2 = (b, d) = ĵ
+    const init = options.initialMatrix || [1, 0, 0, 1];
+    this.target = [...init];
+    this.current = [...init];
+    this.t = options.t ?? 1;
+
+    this.showArea = options.showArea ?? (this.mode === 'determinant' || this.mode === 'sandbox');
+    this.showCircle = options.showCircle ?? (this.mode === 'sandbox');
+    this.showEigen = options.showEigen ?? (this.mode === 'eigen' || this.mode === 'sandbox');
+    this.showTestVec = options.showTestVec ?? (this.mode === 'matrix' || this.mode === 'eigen');
+
+    this.dragging = null; // 'i' | 'j' | null
+    this.hovering = null;
+    this.width = 0;
+    this.height = 0;
+    this.scale = 70;
+    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    this.bindPointer();
+    this.resize();
+    window.addEventListener('resize', () => this.resize(), { passive: true });
+    this.emitChange();
+  }
+
+  resize() {
+    const rect = this.canvas.getBoundingClientRect();
+    if (rect.width < 10 || rect.height < 10) return;
+    this.width = rect.width;
+    this.height = rect.height;
+    this.canvas.width = Math.floor(this.width * this.dpr);
+    this.canvas.height = Math.floor(this.height * this.dpr);
+    this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    this.scale = Math.min(this.width, this.height) / 6.8;
+  }
+
+  setMatrix(a, b, c, d, immediate = false) {
+    this.target = [a, b, c, d];
+    if (immediate) this.current = [a, b, c, d];
+    this.emitChange();
+  }
+
+  setT(t) {
+    this.t = Math.max(0, Math.min(1, t));
+  }
+
+  getInterpolatedMatrix() {
+    const t = this.t;
+    const [a, b, c, d] = this.current;
+    return [
+      1 + (a - 1) * t,
+      0 + b * t,
+      0 + c * t,
+      1 + (d - 1) * t,
+    ];
+  }
+
+  toScreen(x, y) {
+    return [this.width * 0.5 + x * this.scale, this.height * 0.5 - y * this.scale];
+  }
+
+  toWorld(sx, sy) {
+    return [(sx - this.width * 0.5) / this.scale, (this.height * 0.5 - sy) / this.scale];
+  }
+
+  emitChange() {
+    const [a, b, c, d] = this.target;
+    this.onChange({ a, b, c, d, analysis: analyzeMatrix(a, b, c, d) });
+  }
+
+  bindPointer() {
+    const getPos = (e) => {
+      const rect = this.canvas.getBoundingClientRect();
+      return [e.clientX - rect.left, e.clientY - rect.top];
+    };
+
+    const hitTest = (sx, sy) => {
+      const [a, b, c, d] = this.getInterpolatedMatrix();
+      const [ix, iy] = this.toScreen(a, c);
+      const [jx, jy] = this.toScreen(b, d);
+      const di = Math.hypot(sx - ix, sy - iy);
+      const dj = Math.hypot(sx - jx, sy - jy);
+      if (di < 24 && di <= dj) return 'i';
+      if (dj < 24) return 'j';
+      return null;
+    };
+
+    this.canvas.addEventListener('pointerdown', (e) => {
+      const [sx, sy] = getPos(e);
+      const hit = hitTest(sx, sy);
+      if (hit) {
+        this.dragging = hit;
+        this.t = 1;
+        this.canvas.setPointerCapture(e.pointerId);
+      }
+    });
+
+    this.canvas.addEventListener('pointermove', (e) => {
+      const [sx, sy] = getPos(e);
+      if (!this.dragging) {
+        this.hovering = hitTest(sx, sy);
+        this.canvas.style.cursor = this.hovering ? 'grab' : 'default';
+        return;
+      }
+      this.canvas.style.cursor = 'grabbing';
+      let [wx, wy] = this.toWorld(sx, sy);
+      wx = Math.max(-3.2, Math.min(3.2, wx));
+      wy = Math.max(-3.2, Math.min(3.2, wy));
+
+      // Gentle magnetic snap to 0.25 increments when very close or Shift held
+      const snap = (v) => {
+        const nearest = Math.round(v * 2) / 2;
+        if (e.shiftKey || Math.abs(v - nearest) < 0.08) return nearest;
+        return Math.round(v * 20) / 20;
+      };
+      wx = snap(wx);
+      wy = snap(wy);
+
+      if (this.dragging === 'i') {
+        this.target[0] = wx;
+        this.target[2] = wy;
+        this.current[0] = wx;
+        this.current[2] = wy;
+      } else {
+        this.target[1] = wx;
+        this.target[3] = wy;
+        this.current[1] = wx;
+        this.current[3] = wy;
+      }
+      this.emitChange();
+    });
+
+    const release = () => {
+      this.dragging = null;
+      this.canvas.style.cursor = this.hovering ? 'grab' : 'default';
+    };
+    this.canvas.addEventListener('pointerup', release);
+    this.canvas.addEventListener('pointercancel', release);
+  }
+
+  render(dt) {
+    if (this.width < 10 || this.height < 10) {
+      this.resize();
+      if (this.width < 10) return;
+    }
+
+    // Exponential-decay chase toward target matrix
+    const alpha = 1 - Math.exp(-9.5 * dt);
+    for (let k = 0; k < 4; k++) {
+      this.current[k] += (this.target[k] - this.current[k]) * alpha;
+    }
+
+    const ctx = this.ctx;
+    const [a, b, c, d] = this.getInterpolatedMatrix();
+    const analysis = analyzeMatrix(a, b, c, d);
+    const transform = (x, y) => [a * x + b * y, c * x + d * y];
+
+    ctx.clearRect(0, 0, this.width, this.height);
+
+    // 1. Subtle static reference grid (standard R^2)
+    ctx.save();
+    ctx.strokeStyle = 'rgba(11, 14, 21, 0.06)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let n = -6; n <= 6; n++) {
+      const [x1, y1] = this.toScreen(n, -6);
+      const [x2, y2] = this.toScreen(n, 6);
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      const [hx1, hy1] = this.toScreen(-6, n);
+      const [hx2, hy2] = this.toScreen(6, n);
+      ctx.moveTo(hx1, hy1);
+      ctx.lineTo(hx2, hy2);
+    }
+    ctx.stroke();
+
+    // 2. Transformed Linear Grid T(R^2)
+    const range = 7;
+    ctx.strokeStyle = 'rgba(0, 47, 167, 0.16)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let n = -range; n <= range; n++) {
+      const [p1x, p1y] = transform(n, -range);
+      const [p2x, p2y] = transform(n, range);
+      const [s1x, s1y] = this.toScreen(p1x, p1y);
+      const [s2x, s2y] = this.toScreen(p2x, p2y);
+      ctx.moveTo(s1x, s1y);
+      ctx.lineTo(s2x, s2y);
+
+      const [q1x, q1y] = transform(-range, n);
+      const [q2x, q2y] = transform(range, n);
+      const [r1x, r1y] = this.toScreen(q1x, q1y);
+      const [r2x, r2y] = this.toScreen(q2x, q2y);
+      ctx.moveTo(r1x, r1y);
+      ctx.lineTo(r2x, r2y);
+    }
+    ctx.stroke();
+
+    // Transformed primary axes (n=0)
+    ctx.strokeStyle = 'rgba(0, 47, 167, 0.36)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    for (const seg of [
+      [transform(-range, 0), transform(range, 0)],
+      [transform(0, -range), transform(0, range)],
+    ]) {
+      const [sx1, sy1] = this.toScreen(seg[0][0], seg[0][1]);
+      const [sx2, sy2] = this.toScreen(seg[1][0], seg[1][1]);
+      ctx.moveTo(sx1, sy1);
+      ctx.lineTo(sx2, sy2);
+    }
+    ctx.stroke();
+
+    // 3. Determinant Parallelogram (Unit Square Image)
+    if (this.showArea) {
+      const [ox, oy] = this.toScreen(0, 0);
+      const [ix, iy] = this.toScreen(a, c);
+      const [ijx, ijy] = this.toScreen(a + b, c + d);
+      const [jx, jy] = this.toScreen(b, d);
+
+      ctx.beginPath();
+      ctx.moveTo(ox, oy);
+      ctx.lineTo(ix, iy);
+      ctx.lineTo(ijx, ijy);
+      ctx.lineTo(jx, jy);
+      ctx.closePath();
+
+      if (Math.abs(analysis.det) < 0.03) {
+        ctx.fillStyle = 'rgba(196, 40, 71, 0.14)';
+        ctx.strokeStyle = 'rgba(196, 40, 71, 0.8)';
+      } else if (analysis.det > 0) {
+        ctx.fillStyle = 'rgba(0, 47, 167, 0.16)';
+        ctx.strokeStyle = 'rgba(0, 47, 167, 0.65)';
+      } else {
+        ctx.fillStyle = 'rgba(196, 40, 71, 0.18)';
+        ctx.strokeStyle = 'rgba(196, 40, 71, 0.72)';
+      }
+      ctx.fill();
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+    }
+
+    // 4. Unit Circle Image (Ellipse)
+    if (this.showCircle) {
+      // Original ghost unit circle
+      ctx.beginPath();
+      const [cx, cy] = this.toScreen(0, 0);
+      ctx.arc(cx, cy, this.scale, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(11, 14, 21, 0.16)';
+      ctx.setLineDash([4, 4]);
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Transformed ellipse
+      ctx.beginPath();
+      const steps = 96;
+      for (let i = 0; i <= steps; i++) {
+        const ang = (i / steps) * Math.PI * 2;
+        const [tx, ty] = transform(Math.cos(ang), Math.sin(ang));
+        const [sx, sy] = this.toScreen(tx, ty);
+        if (i === 0) ctx.moveTo(sx, sy);
+        else ctx.lineTo(sx, sy);
+      }
+      ctx.closePath();
+      ctx.strokeStyle = 'rgba(0, 47, 167, 0.72)';
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+    }
+
+    // 5. Real Eigenvector Invariant Lines & Sample Vector Field
+    if (this.showEigen) {
+      // Draw subtle radial test arrows (original -> transformed)
+      if (this.mode === 'eigen') {
+        const samples = 12;
+        for (let k = 0; k < samples; k++) {
+          const ang = (k / samples) * Math.PI * 2;
+          const vx = Math.cos(ang) * 1.15;
+          const vy = Math.sin(ang) * 1.15;
+          const [tx, ty] = transform(vx, vy);
+          const [sx1, sy1] = this.toScreen(vx, vy);
+          const [sx2, sy2] = this.toScreen(tx, ty);
+
+          ctx.strokeStyle = 'rgba(11, 14, 21, 0.14)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(sx1, sy1);
+          ctx.lineTo(sx2, sy2);
+          ctx.stroke();
+
+          ctx.fillStyle = 'rgba(11, 14, 21, 0.28)';
+          ctx.beginPath();
+          ctx.arc(sx2, sy2, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Draw invariant eigen-lines
+      analysis.eigenVectors.forEach((ev, idx) => {
+        const [dx, dy] = ev.dir;
+        const [s1x, s1y] = this.toScreen(-dx * 6, -dy * 6);
+        const [s2x, s2y] = this.toScreen(dx * 6, dy * 6);
+        ctx.save();
+        ctx.strokeStyle = idx === 0 ? 'rgba(0, 47, 167, 0.85)' : 'rgba(180, 125, 22, 0.85)';
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([7, 5]);
+        ctx.beginPath();
+        ctx.moveTo(s1x, s1y);
+        ctx.lineTo(s2x, s2y);
+        ctx.stroke();
+        ctx.restore();
+
+        // Eigenvalue scaled arrow along invariant axis
+        this.drawArrow(
+          ctx,
+          0,
+          0,
+          dx * ev.lambda,
+          dy * ev.lambda,
+          idx === 0 ? '#002FA7' : '#B47D16',
+          2,
+          `λ${idx + 1}=${ev.lambda.toFixed(2)}`
+        );
+      });
+    }
+
+    // 6. Test Vector v = (1, 1) in Matrix plate
+    if (this.mode === 'matrix') {
+      const [tvx, tvy] = transform(1, 1);
+      this.drawArrow(ctx, 0, 0, tvx, tvy, '#0B0E15', 1.8, `Tv=(${tvx.toFixed(1)}, ${tvy.toFixed(1)})`);
+    }
+
+    // 7. Origin Dot
+    const [ox, oy] = this.toScreen(0, 0);
+    ctx.fillStyle = '#0B0E15';
+    ctx.beginPath();
+    ctx.arc(ox, oy, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 8. Basis Vectors î (Klein Blue) & ĵ (Crimson) with Interactive Handles
+    this.drawArrow(ctx, 0, 0, a, c, '#002FA7', 2.8, `î (${a.toFixed(1)}, ${c.toFixed(1)})`, this.hovering === 'i' || this.dragging === 'i');
+    this.drawArrow(ctx, 0, 0, b, d, '#C42847', 2.8, `ĵ (${b.toFixed(1)}, ${d.toFixed(1)})`, this.hovering === 'j' || this.dragging === 'j');
+
+    ctx.restore();
+  }
+
+  drawArrow(ctx, x0, y0, x1, y1, color, width = 2.4, label = '', active = false) {
+    const [sx0, sy0] = this.toScreen(x0, y0);
+    const [sx1, sy1] = this.toScreen(x1, y1);
+    const dx = sx1 - sx0;
+    const dy = sy1 - sy0;
+    const len = Math.hypot(dx, dy);
+
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineCap = 'round';
+
+    ctx.beginPath();
+    ctx.moveTo(sx0, sy0);
+    ctx.lineTo(sx1, sy1);
+    ctx.stroke();
+
+    if (len > 10) {
+      const ang = Math.atan2(dy, dx);
+      const head = 11;
+      ctx.beginPath();
+      ctx.moveTo(sx1, sy1);
+      ctx.lineTo(sx1 - head * Math.cos(ang - 0.36), sy1 - head * Math.sin(ang - 0.36));
+      ctx.lineTo(sx1 - head * Math.cos(ang + 0.36), sy1 - head * Math.sin(ang + 0.36));
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Interactive drag handle ring
+    if (width > 2.5) {
+      ctx.beginPath();
+      ctx.arc(sx1, sy1, active ? 11 : 7, 0, Math.PI * 2);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = active ? 2 : 1.2;
+      ctx.fillStyle = active ? 'rgba(255,255,255,0.92)' : 'rgba(255,255,255,0.75)';
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    if (label) {
+      ctx.font = '500 11px "JetBrains Mono", monospace';
+      const padX = dx >= 0 ? 12 : -86;
+      const padY = dy >= 0 ? 16 : -10;
+      ctx.fillStyle = color;
+      ctx.fillText(label, sx1 + padX, sy1 + padY);
+    }
+    ctx.restore();
+  }
+}

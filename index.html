@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EIGEN // GALLERY — 线性代数的几何本质</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+SC:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles/gallery.css" />
+</head>
+<body>
+  <!-- Opening Museum Curtain -->
+  <div id="preloader" class="preloader" aria-hidden="true">
+    <div class="preloader-inner">
+      <div class="preloader-meta mono">
+        <span>EIGEN // MONOGRAPH VOL. 01</span>
+        <span id="preloader-det">det(I) = 1.000</span>
+      </div>
+      <div class="preloader-counter serif" id="preloader-count">000</div>
+      <div class="preloader-bar"><span id="preloader-fill"></span></div>
+      <div class="preloader-sub mono">INITIALIZING LINEAR SPACE &amp; HOLOGRAPHIC FIELD</div>
+    </div>
+  </div>
+
+  <!-- Global Fixed Dynamic Noise Contour + Geometric Line Undercurrent -->
+  <canvas id="contour-canvas" aria-hidden="true"></canvas>
+
+  <!-- Fixed Editorial Top Telemetry Bar -->
+  <header class="hud-header">
+    <a href="#hero" class="brand" data-scroll-to="#hero">
+      <span class="brand-dot"></span>
+      <span class="mono brand-name">EIGEN // GALLERY</span>
+    </a>
+
+    <div class="hud-center mono">
+      <span id="hud-section">01 / OVERTURE</span>
+      <span class="hud-divider"></span>
+      <span id="hud-axis">AXIS: Y ↓</span>
+    </div>
+
+    <div class="hud-right">
+      <div class="hud-telemetry mono">
+        <span id="hud-velocity">v 0.00</span>
+        <span class="hud-sep">|</span>
+        <span id="hud-progress">00%</span>
+      </div>
+      <button id="menu-toggle" class="menu-btn mono" type="button" aria-expanded="false">
+        <span>INDEX</span>
+        <span class="menu-bars"><i></i><i></i></span>
+      </button>
+    </div>
+    <div class="hud-progress-track"><div id="hud-progress-bar"></div></div>
+  </header>
+
+  <!-- Fullscreen Lando-style Curtain Navigation Menu -->
+  <nav id="curtain-menu" class="curtain-menu" aria-hidden="true">
+    <div class="curtain-grid">
+      <div class="curtain-col-left">
+        <p class="mono label-klein">EXHIBITION INDEX — VOL. 01</p>
+        <ul class="curtain-links">
+          <li><button type="button" data-scroll-to="#hero"><span class="mono">01</span><span class="serif">Overture · 全息序章</span></button></li>
+          <li><button type="button" data-scroll-to="#manifesto"><span class="mono">02</span><span class="serif">Manifesto · 几何宣言</span></button></li>
+          <li><button type="button" data-scroll-to="#gallery-runway"><span class="mono">03</span><span class="serif">Exhibition → 横向展厅</span></button></li>
+          <li><button type="button" data-scroll-to="#sandbox"><span class="mono">04</span><span class="serif">Transform Lab · 自由实验室</span></button></li>
+        </ul>
+      </div>
+      <div class="curtain-col-right mono">
+        <div class="curtain-spec">
+          <div class="spec-row"><span>SUBJECT</span><span>LINEAR ALGEBRA (ℝ² → ℝ²)</span></div>
+          <div class="spec-row"><span>PIGMENT</span><span>IKB #002FA7 (KLEIN BLUE)</span></div>
+          <div class="spec-row"><span>PHYSICS</span><span>1 - exp(-λ · Δt) DAMPED</span></div>
+          <div class="spec-row"><span>TRAJECTORY</span><span>DESCEND ↓ → TRAVERSE → ↓</span></div>
+        </div>
+        <p class="curtain-quote serif">
+          “A matrix is not a cage of numbers; it is a choreography of space.”
+        </p>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Document Flow (Smooth Damped Scroll Target) -->
+  <main id="smooth-content">
+    <!-- =========================================================
+         ACT I · MONUMENTAL HOLOGRAPHIC HERO (VERTICAL)
+         ========================================================= -->
+    <section id="hero" class="hero">
+      <div class="hero-frame">
+        <!-- Architectural Corner Telemetry -->
+        <div class="hero-corner top-left mono">
+          <span>FIG. 00 / EIGEN-POLYHEDRON</span>
+          <span>T(u + v) = T(u) + T(v)</span>
+        </div>
+        <div class="hero-corner top-right mono">
+          <span>SPACE: ℝ³ HOLOGRAPHIC FIELD</span>
+          <span id="hero-cursor-coord">x: +0.00  y: +0.00</span>
+        </div>
+
+        <!-- Centerpiece 3D WebGL2 Holographic Sculpture -->
+        <div class="hero-holo-stage">
+          <canvas id="hologram-canvas"></canvas>
+          <div class="holo-reticle" aria-hidden="true">
+            <span class="reticle-ring"></span>
+            <span class="reticle-axis h"></span>
+            <span class="reticle-axis v"></span>
+          </div>
+        </div>
+
+        <!-- Monumental Editorial Typography Overlay -->
+        <div class="hero-typography">
+          <div class="hero-kicker mono">
+            <span class="klein-pill">VOL. 01</span>
+            <span>MATHEMATICAL AESTHETICS &amp; GEOMETRIC INTUITION</span>
+          </div>
+          <h1 class="hero-title">
+            <span class="title-line">
+              <span class="serif-display">EIGEN</span>
+              <span class="serif-italic klein-text">Space</span>
+            </span>
+            <span class="title-sub-cn">线性代数的几何本质</span>
+          </h1>
+          <div class="hero-bottom-row">
+            <p class="hero-lead">
+              忘掉机械的「左行乘右列」与繁琐笔算。在这里，矩阵不再是枯燥的表格，而是整个空间被拉伸、旋转、剪切与坍缩的精密乐谱。
+            </p>
+            <div class="hero-actions">
+              <button type="button" class="btn-klein mono" data-scroll-to="#gallery-runway">
+                ENTER EXHIBITION →
+              </button>
+              <button type="button" class="btn-outline mono" data-scroll-to="#sandbox">
+                TRANSFORM LAB
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scroll Cue -->
+        <div class="hero-scroll-cue mono">
+          <span>SCROLL TO DESCEND</span>
+          <div class="scroll-line"><i></i></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         ACT II · EDITORIAL MANIFESTO (DARK OBSIDIAN CONTRAST BAND)
+         ========================================================= -->
+    <section id="manifesto" class="manifesto">
+      <div class="manifesto-inner">
+        <div class="manifesto-header">
+          <span class="mono label-klein-bright">02 / CURATORIAL MANIFESTO</span>
+          <h2 class="manifesto-headline serif">
+            计算属于机器，<br />
+            <em>直觉属于人类。</em>
+          </h2>
+        </div>
+
+        <div class="manifesto-spread">
+          <!-- Left: Struck-through mechanical arithmetic -->
+          <div class="manifesto-card arithmetic-card">
+            <div class="card-tag mono">THE TEXTBOOK ILLUSION</div>
+            <div class="struck-formula mono">
+              <div class="formula-row">c₁₁ = a₁₁b₁₁ + a₁₂b₂₁ + a₁₃b₃₁</div>
+              <div class="formula-row">det(A) = Σ sgn(σ) ∏ aᵢ,σ(ᵢ)</div>
+              <div class="formula-row">R₂ ← R₂ − (a₂₁/a₁₁)R₁</div>
+            </div>
+            <p class="card-desc">
+              传统教材把矩阵乘法压缩成枯燥的行列点积，把行列式简化为冗长的展开式——这些重复运算 MATLAB 只需 0.001 毫秒就能算出，却让无数人错过了线性代数最震撼的几何灵魂。
+            </p>
+          </div>
+
+          <!-- Right: Living geometric truth -->
+          <div class="manifesto-card geometry-card">
+            <div class="card-tag mono">THE GEOMETRIC ESSENCE</div>
+            <div class="essence-grid">
+              <div class="essence-item">
+                <span class="mono klein-index">01</span>
+                <div>
+                  <h3>基向量即坐标系</h3>
+                  <p>只要知道 <span class="mono">î</span> 与 <span class="mono">ĵ</span> 落向何处，整个二维空间的命运便已尘埃落定。</p>
+                </div>
+              </div>
+              <div class="essence-item">
+                <span class="mono klein-index">02</span>
+                <div>
+                  <h3>矩阵即空间形变</h3>
+                  <p>矩阵的两列不是任意数字，而是变换后新基向量的精确落点坐标。</p>
+                </div>
+              </div>
+              <div class="essence-item">
+                <span class="mono klein-index">03</span>
+                <div>
+                  <h3>行列式即面积呼吸</h3>
+                  <p>正负决定空间是否翻面，数值刻画面积缩放，归零意味着维度坍缩。</p>
+                </div>
+              </div>
+              <div class="essence-item">
+                <span class="mono klein-index">04</span>
+                <div>
+                  <h3>特征向量即不变之轴</h3>
+                  <p>在万物旋转偏折的洪流里，唯有特征方向始终坚守自身所在的直线。</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="manifesto-transition mono">
+          <span>NEXT PHASE: HORIZONTAL EXHIBITION CORRIDOR</span>
+          <span class="transition-arrow">↓ TURNS INTO →</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         ACT III · PINNED HORIZONTAL GALLERY (先往下 → 再往右)
+         ========================================================= -->
+    <section id="gallery-runway" class="gallery-runway">
+      <div class="gallery-sticky">
+        <div class="gallery-topbar mono">
+          <div class="gallery-topbar-left">
+            <span class="klein-dot-sm"></span>
+            <span>03 / LINEAR ALGEBRA EXHIBITION CORRIDOR</span>
+          </div>
+          <div class="gallery-topbar-right">
+            <span id="gallery-plate-indicator">PLATE 01 / 04</span>
+            <span class="hint-drag">DRAG VECTORS DIRECTLY ON CANVAS</span>
+          </div>
+        </div>
+
+        <!-- Horizontal Translating Track -->
+        <div id="gallery-track" class="gallery-track">
+          <!-- PLATE 01: BASIS & SPAN -->
+          <article class="plate" data-plate="01">
+            <div class="plate-editorial">
+              <div class="plate-meta mono">
+                <span class="plate-num">PLATE 01</span>
+                <span>BASIS &amp; LINEAR SPAN</span>
+              </div>
+              <h2 class="plate-title serif">
+                空间的编织<br /><em>Basis &amp; Span</em>
+              </h2>
+              <p class="plate-body">
+                整个二维平面并非生来就有刻度，而是由两个基向量 <strong class="klein-text mono">î</strong> 与 <strong class="crimson-text mono">ĵ</strong> 通过线性组合 <em>a·î + b·ĵ</em> 编织出来的网格。
+              </p>
+              <p class="plate-body muted">
+                试着在右侧画布中<strong>直接拖动箭头端点</strong>。当两个基向量重合在同一条直线上时，观察整个二维空间如何瞬间坍缩成一维直线。
+              </p>
+              <div class="plate-telemetry mono" id="telemetry-plate-1">
+                <div class="tele-box">
+                  <span class="tele-label">î (COL 1)</span>
+                  <span class="tele-val klein-text" data-field="i">[1.00, 0.00]</span>
+                </div>
+                <div class="tele-box">
+                  <span class="tele-label">ĵ (COL 2)</span>
+                  <span class="tele-val crimson-text" data-field="j">[0.00, 1.00]</span>
+                </div>
+                <div class="tele-box">
+                  <span class="tele-label">RANK / SPAN</span>
+                  <span class="tele-val" data-field="rank">DIM 2 · ℝ²</span>
+                </div>
+              </div>
+              <div class="plate-presets mono">
+                <button type="button" data-plate-preset="1:standard">STANDARD I</button>
+                <button type="button" data-plate-preset="1:oblique">OBLIQUE GRID</button>
+                <button type="button" data-plate-preset="1:collapse">COLLINEAR (RANK 1)</button>
+              </div>
+            </div>
+            <div class="plate-canvas-wrap">
+              <canvas class="la-canvas" id="canvas-plate-1" data-mode="basis"></canvas>
+              <div class="canvas-caption mono">INTERACTIVE · DRAG î &amp; ĵ HANDLES</div>
+            </div>
+          </article>
+
+          <!-- PLATE 02: MATRIX AS TRANSFORMATION -->
+          <article class="plate" data-plate="02">
+            <div class="plate-editorial">
+              <div class="plate-meta mono">
+                <span class="plate-num">PLATE 02</span>
+                <span>MATRIX AS LINEAR MAP</span>
+              </div>
+              <h2 class="plate-title serif">
+                矩阵即变换<br /><em>Columns Are Destiny</em>
+              </h2>
+              <p class="plate-body">
+                不要再把 <span class="mono">2×2</span> 矩阵看成四个孤立的数字。它的<strong>第一列</strong>记录了变换后 <strong class="klein-text mono">î</strong> 的落点，<strong>第二列</strong>记录了 <strong class="crimson-text mono">ĵ</strong> 的落点。
+              </p>
+              <p class="plate-body muted">
+                因为线性变换保持网格平行且等距，任意向量 <em>v = x·î + y·ĵ</em> 的去向，都完全由这两列唯一决定。
+              </p>
+              <div class="matrix-live-card mono" id="telemetry-plate-2">
+                <span class="matrix-label">A =</span>
+                <div class="matrix-bracket">
+                  <div class="matrix-col klein-text">
+                    <span data-field="a">1.00</span>
+                    <span data-field="c">0.00</span>
+                  </div>
+                  <div class="matrix-col crimson-text">
+                    <span data-field="b">0.80</span>
+                    <span data-field="d">1.00</span>
+                  </div>
+                </div>
+                <div class="matrix-note">
+                  <div>← col 1: T(î)</div>
+                  <div>← col 2: T(ĵ)</div>
+                </div>
+              </div>
+              <div class="plate-presets mono">
+                <button type="button" data-plate-preset="2:shear">SHEAR</button>
+                <button type="button" data-plate-preset="2:rotate45">ROTATE 45°</button>
+                <button type="button" data-plate-preset="2:scale">ANISOTROPIC</button>
+              </div>
+            </div>
+            <div class="plate-canvas-wrap">
+              <canvas class="la-canvas" id="canvas-plate-2" data-mode="matrix"></canvas>
+              <div class="canvas-caption mono">LIVE MATRIX ↔ GEOMETRY COUPLING</div>
+            </div>
+          </article>
+
+          <!-- PLATE 03: DETERMINANT -->
+          <article class="plate" data-plate="03">
+            <div class="plate-editorial">
+              <div class="plate-meta mono">
+                <span class="plate-num">PLATE 03</span>
+                <span>DETERMINANT &amp; ORIENTATION</span>
+              </div>
+              <h2 class="plate-title serif">
+                行列式的呼吸<br /><em>Signed Area Scale</em>
+              </h2>
+              <p class="plate-body">
+                行列式 <strong class="mono">det(A)</strong> 的几何本质无比纯粹：它是变换前后的<strong>面积缩放倍率</strong>。单位正方形的面积是 1，变换后阴影平行四边形的面积就是 <span class="mono">|det(A)|</span>。
+              </p>
+              <p class="plate-body muted">
+                把 <strong class="klein-text mono">î</strong> 拖到 <strong class="crimson-text mono">ĵ</strong> 的左侧——阴影将瞬间转为警示红，此时 <strong>det(A) &lt; 0</strong>，意味着整个平面像纸张一样被翻转了背面。
+              </p>
+              <div class="plate-telemetry mono" id="telemetry-plate-3">
+                <div class="tele-box wide">
+                  <span class="tele-label">DETERMINANT det(A)</span>
+                  <span class="tele-val big-det klein-text" data-field="det">+1.50</span>
+                </div>
+                <div class="tele-box wide">
+                  <span class="tele-label">ORIENTATION</span>
+                  <span class="tele-val" data-field="orient">PRESERVED (+)</span>
+                </div>
+              </div>
+              <div class="plate-presets mono">
+                <button type="button" data-plate-preset="3:expand">EXPAND (×2.25)</button>
+                <button type="button" data-plate-preset="3:flip">FLIP SPACE (−1)</button>
+                <button type="button" data-plate-preset="3:zero">SINGULAR (0)</button>
+              </div>
+            </div>
+            <div class="plate-canvas-wrap">
+              <canvas class="la-canvas" id="canvas-plate-3" data-mode="determinant"></canvas>
+              <div class="canvas-caption mono">SHADED UNIT SQUARE AREA = |det(A)|</div>
+            </div>
+          </article>
+
+          <!-- PLATE 04: EIGENVECTORS -->
+          <article class="plate" data-plate="04">
+            <div class="plate-editorial">
+              <div class="plate-meta mono">
+                <span class="plate-num">PLATE 04</span>
+                <span>EIGENVECTORS &amp; INVARIANT AXES</span>
+              </div>
+              <h2 class="plate-title serif">
+                变换中的不动之轴<br /><em>Eigen-Directions</em>
+              </h2>
+              <p class="plate-body">
+                当空间剧烈拉伸与剪切，绝大多数向量都会偏离自己原本所在的直线。但总有少数极其特殊的方向，它们<strong>只发生伸缩、绝不偏转</strong>——这就是特征向量 <span class="mono">Av = λv</span>。
+              </p>
+              <p class="plate-body muted">
+                右侧画布中的虚线发光轴即实时求解出的实特征方向。试着切换成纯旋转矩阵，观察所有实特征轴如何优雅地消失于复平面中。
+              </p>
+              <div class="plate-telemetry mono" id="telemetry-plate-4">
+                <div class="tele-box">
+                  <span class="tele-label">EIGENVALUE λ₁</span>
+                  <span class="tele-val klein-text" data-field="l1">2.00</span>
+                </div>
+                <div class="tele-box">
+                  <span class="tele-label">EIGENVALUE λ₂</span>
+                  <span class="tele-val" data-field="l2">0.50</span>
+                </div>
+                <div class="tele-box">
+                  <span class="tele-label">REAL AXES</span>
+                  <span class="tele-val" data-field="eigStatus">2 DISTINCT</span>
+                </div>
+              </div>
+              <div class="plate-presets mono">
+                <button type="button" data-plate-preset="4:squeeze">SQUEEZE (2 REAL)</button>
+                <button type="button" data-plate-preset="4:shear">SHEAR (1 REAL)</button>
+                <button type="button" data-plate-preset="4:rotate">ROTATE (COMPLEX)</button>
+              </div>
+            </div>
+            <div class="plate-canvas-wrap">
+              <canvas class="la-canvas" id="canvas-plate-4" data-mode="eigen"></canvas>
+              <div class="canvas-caption mono">INVARIANT EIGEN-LINES COMPUTED IN REAL TIME</div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Horizontal Museum Rail Progress -->
+        <div class="gallery-rail">
+          <div class="rail-track"><div id="gallery-rail-fill" class="rail-fill"></div></div>
+          <div class="rail-labels mono">
+            <span>01 BASIS</span>
+            <span>02 MATRIX</span>
+            <span>03 DETERMINANT</span>
+            <span>04 EIGENVECTORS</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         ACT IV · VERTICAL RESOLUTION: TRANSFORM LAB SANDBOX
+         ========================================================= -->
+    <section id="sandbox" class="sandbox">
+      <div class="sandbox-inner">
+        <div class="sandbox-header">
+          <div>
+            <span class="mono label-klein">04 / INTERACTIVE LABORATORY</span>
+            <h2 class="sandbox-title serif">Transform Lab · <em>自由空间实验台</em></h2>
+          </div>
+          <p class="sandbox-sub">
+            输入任意 2×2 矩阵，或直接拖拽画布中的基向量，拖动时间轴 <span class="mono">t ∈ [0, 1]</span> 慢放空间从单位阵 <span class="mono">I</span> 连续形变至 <span class="mono">A</span> 的全过程。
+          </p>
+        </div>
+
+        <div class="sandbox-grid">
+          <div class="sandbox-stage">
+            <canvas id="sandbox-canvas" class="la-canvas"></canvas>
+            <div class="sandbox-overlay-badge mono">
+              <span id="sandbox-t-badge">t = 1.00</span>
+              <span>·</span>
+              <span>UNIT CIRCLE + UNIT SQUARE + EIGEN-AXES</span>
+            </div>
+          </div>
+
+          <aside class="sandbox-deck">
+            <div class="deck-section">
+              <div class="deck-label mono">MATRIX INPUT  A = [ î  ĵ ]</div>
+              <div class="matrix-editor">
+                <div class="mat-input-group">
+                  <label class="mono klein-text" for="mat-a">a₁₁ (îₓ)</label>
+                  <input id="mat-a" type="number" step="0.1" value="1.4" />
+                </div>
+                <div class="mat-input-group">
+                  <label class="mono crimson-text" for="mat-b">a₁₂ (ĵₓ)</label>
+                  <input id="mat-b" type="number" step="0.1" value="0.6" />
+                </div>
+                <div class="mat-input-group">
+                  <label class="mono klein-text" for="mat-c">a₂₁ (îᵧ)</label>
+                  <input id="mat-c" type="number" step="0.1" value="-0.3" />
+                </div>
+                <div class="mat-input-group">
+                  <label class="mono crimson-text" for="mat-d">a₂₂ (ĵᵧ)</label>
+                  <input id="mat-d" type="number" step="0.1" value="1.2" />
+                </div>
+              </div>
+            </div>
+
+            <div class="deck-section">
+              <div class="deck-label mono">INTERPOLATION TIMELINE  I → A</div>
+              <div class="timeline-controls">
+                <button id="sandbox-play" type="button" class="btn-klein mono">PLAY I → A</button>
+                <input id="sandbox-t" type="range" min="0" max="1" step="0.005" value="1" />
+              </div>
+            </div>
+
+            <div class="deck-section">
+              <div class="deck-label mono">CURATED PRESETS</div>
+              <div class="preset-grid mono">
+                <button type="button" data-lab-preset="identity">IDENTITY I</button>
+                <button type="button" data-lab-preset="rotate60">ROTATE 60°</button>
+                <button type="button" data-lab-preset="shear">SHEAR X</button>
+                <button type="button" data-lab-preset="squeeze">SQUEEZE</button>
+                <button type="button" data-lab-preset="reflect">REFLECT</button>
+                <button type="button" data-lab-preset="singular">SINGULAR</button>
+              </div>
+            </div>
+
+            <div class="deck-section">
+              <div class="deck-label mono">DISPLAY LAYERS</div>
+              <div class="toggle-row mono">
+                <label><input id="toggle-circle" type="checkbox" checked /> Unit Circle</label>
+                <label><input id="toggle-eigen" type="checkbox" checked /> Eigen-Axes</label>
+                <label><input id="toggle-area" type="checkbox" checked /> Det Area</label>
+              </div>
+            </div>
+
+            <div class="deck-telemetry mono" id="sandbox-telemetry">
+              <div><span>det(A)</span><strong id="lab-det" class="klein-text">+1.86</strong></div>
+              <div><span>tr(A)</span><strong id="lab-trace">+2.60</strong></div>
+              <div><span>rank(A)</span><strong id="lab-rank">2</strong></div>
+              <div><span>λ₁, λ₂</span><strong id="lab-eig">1.30 ± 0.41i</strong></div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         COLOPHON FOOTER
+         ========================================================= -->
+    <footer class="colophon">
+      <div class="colophon-inner">
+        <div class="colophon-top">
+          <div>
+            <p class="mono label-klein">EIGEN // GALLERY · MATHEMATICAL MONOGRAPH</p>
+            <h2 class="serif colophon-title">
+              数学的终极秩序，<br /><em>是纯粹的几何之美。</em>
+            </h2>
+          </div>
+          <button type="button" class="btn-top mono" data-scroll-to="#hero">
+            BACK TO TOP ↑
+          </button>
+        </div>
+        <div class="colophon-volumes mono">
+          <div class="vol-item active">
+            <span>VOL. 01</span>
+            <strong>LINEAR ALGEBRA</strong>
+            <em>NOW EXHIBITING</em>
+          </div>
+          <div class="vol-item">
+            <span>VOL. 02</span>
+            <strong>CALCULUS &amp; FLOW</strong>
+            <em>UPCOMING</em>
+          </div>
+          <div class="vol-item">
+            <span>VOL. 03</span>
+            <strong>FOURIER HARMONICS</strong>
+            <em>UPCOMING</em>
+          </div>
+          <div class="vol-item">
+            <span>VOL. 04</span>
+            <strong>MANIFOLDS &amp; TOPOLOGY</strong>
+            <em>UPCOMING</em>
+          </div>
+        </div>
+        <div class="colophon-bottom mono">
+          <span>BUILT FOR MATHEMATICAL INTUITION</span>
+          <span>IKB #002FA7 · EXPONENTIAL DAMPING · WEBGL2 HOLOGRAPHY</span>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
