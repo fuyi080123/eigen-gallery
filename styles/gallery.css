@@ -836,10 +836,11 @@ main {
 }
 
 .plate-editorial {
-  padding: clamp(22px, 2.8vw, 40px);
+  padding: clamp(20px, 2.5vw, 36px);
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-start;
+  gap: 10px;
   border-right: 1px solid var(--line-light);
   overflow-y: auto;
 }
@@ -964,6 +965,8 @@ main {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+  margin-top: auto;
+  padding-top: 8px;
 }
 
 .plate-presets button {
@@ -1343,18 +1346,41 @@ main {
   .curtain-grid {
     grid-template-columns: 1fr;
   }
-  .plate {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto 1fr;
-    height: min(680px, calc(100vh - var(--header-h) - 125px));
-  }
-  .plate-editorial {
-    border-right: none;
-    border-bottom: 1px solid var(--line-light);
-    max-height: 46%;
-  }
   .colophon-volumes {
     grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 820px) {
+  .plate {
+    display: flex;
+    flex-direction: column;
+    height: min(700px, calc(100vh - var(--header-h) - 118px));
+  }
+  .plate-editorial {
+    flex: 0 0 auto;
+    border-right: none;
+    border-bottom: 1px solid var(--line-light);
+    padding: 16px 20px;
+    gap: 8px;
+    max-height: 44%;
+  }
+  .plate-title {
+    margin: 4px 0 4px;
+    font-size: 1.55rem;
+  }
+  .plate-body {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.55;
+  }
+  .plate-telemetry,
+  .matrix-live-card {
+    margin: 4px 0;
+  }
+  .plate-canvas-wrap {
+    flex: 1 1 0;
+    min-height: 220px;
   }
 }
 
