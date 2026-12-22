@@ -87,6 +87,7 @@ export class LinearAlgebraCanvas {
 
     this.dragging = null; // 'i' | 'j' | null
     this.hovering = null;
+    this.dirty = true;
     this.width = 0;
     this.height = 0;
     this.scale = 70;
@@ -107,16 +108,23 @@ export class LinearAlgebraCanvas {
     this.canvas.height = Math.floor(this.height * this.dpr);
     this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     this.scale = Math.min(this.width, this.height) / 6.8;
+    this.dirty = true;
   }
 
   setMatrix(a, b, c, d, immediate = false) {
     this.target = [a, b, c, d];
     if (immediate) this.current = [a, b, c, d];
+    this.dirty = true;
     this.emitChange();
   }
 
   setT(t) {
     this.t = Math.max(0, Math.min(1, t));
+    this.dirty = true;
+  }
+
+  markDirty() {
+    this.dirty = true;
   }
 
   getInterpolatedMatrix() {
@@ -173,7 +181,11 @@ export class LinearAlgebraCanvas {
     this.canvas.addEventListener('pointermove', (e) => {
       const [sx, sy] = getPos(e);
       if (!this.dragging) {
-        this.hovering = hitTest(sx, sy);
+        const nextHover = hitTest(sx, sy);
+        if (nextHover !== this.hovering) {
+          this.hovering = nextHover;
+          this.dirty = true;
+        }
         this.canvas.style.cursor = this.hovering ? 'grab' : 'default';
         return;
       }
@@ -202,10 +214,12 @@ export class LinearAlgebraCanvas {
         this.current[1] = wx;
         this.current[3] = wy;
       }
+      this.dirty = true;
       this.emitChange();
     });
 
     const release = () => {
+      if (this.dragging) this.dirty = true;
       this.dragging = null;
       this.canvas.style.cursor = this.hovering ? 'grab' : 'default';
     };
@@ -219,11 +233,23 @@ export class LinearAlgebraCanvas {
       if (this.width < 10) return;
     }
 
-    // Exponential-decay chase toward target matrix
+    // Check if matrix is still exponentially chasing target
+    let settling = false;
     const alpha = 1 - Math.exp(-9.5 * dt);
     for (let k = 0; k < 4; k++) {
-      this.current[k] += (this.target[k] - this.current[k]) * alpha;
+      const diff = this.target[k] - this.current[k];
+      if (Math.abs(diff) > 1e-4) {
+        this.current[k] += diff * alpha;
+        settling = true;
+      } else if (diff !== 0) {
+        this.current[k] = this.target[k];
+        this.dirty = true;
+      }
     }
+
+    // Zero CPU/GPU cost when canvas is completely idle
+    if (!this.dirty && !settling) return;
+    this.dirty = false;
 
     const ctx = this.ctx;
     const [a, b, c, d] = this.getInterpolatedMatrix();

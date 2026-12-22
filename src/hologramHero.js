@@ -318,7 +318,7 @@ export class HologramHero {
 
   initBuffers() {
     const gl = this.gl;
-    const sphere = buildSphereMesh(64, 64);
+    const sphere = buildSphereMesh(44, 44);
     this.sphereCount = sphere.indices.length;
 
     this.spherePosBuf = gl.createBuffer();
@@ -344,7 +344,7 @@ export class HologramHero {
   resize() {
     if (!this.gl) return;
     const rect = this.canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     this.canvas.width = Math.max(1, Math.floor(rect.width * dpr));
     this.canvas.height = Math.max(1, Math.floor(rect.height * dpr));
     this.gl.viewport(0, 0, this.canvas.width, this.canvas.height);

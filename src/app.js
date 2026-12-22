@@ -286,16 +286,20 @@ document.querySelectorAll('[data-lab-preset]').forEach((btn) => {
 
 document.getElementById('toggle-circle')?.addEventListener('change', (e) => {
   sandboxCanvas.showCircle = e.target.checked;
+  sandboxCanvas.markDirty();
 });
 document.getElementById('toggle-eigen')?.addEventListener('change', (e) => {
   sandboxCanvas.showEigen = e.target.checked;
+  sandboxCanvas.markDirty();
 });
 document.getElementById('toggle-area')?.addEventListener('change', (e) => {
   sandboxCanvas.showArea = e.target.checked;
+  sandboxCanvas.markDirty();
 });
 
 // =========================================================================
 // 6. Scroll Choreography (Vertical ↓ → Horizontal → → Vertical ↓) + Main Loop
+//    Zero forced layout reads inside rAF — all metrics cached on resize!
 // =========================================================================
 const hudHeader = document.querySelector('.hud-header');
 const hudSection = document.getElementById('hud-section');
@@ -312,65 +316,118 @@ const galleryIndicator = document.getElementById('gallery-plate-indicator');
 const sandboxEl = document.getElementById('sandbox');
 const colophonEl = document.querySelector('.colophon');
 
+const metrics = {
+  winW: window.innerWidth,
+  winH: window.innerHeight,
+  manTop: 0,
+  runwayTop: 0,
+  runwayScrollable: 1,
+  maxTranslate: 0,
+  sandTop: 0,
+  colTop: 0,
+};
+
+function cacheLayoutMetrics() {
+  metrics.winW = window.innerWidth;
+  metrics.winH = window.innerHeight;
+  metrics.manTop = manifestoEl.offsetTop - 90;
+  metrics.runwayTop = galleryRunway.offsetTop;
+  metrics.runwayScrollable = Math.max(1, galleryRunway.offsetHeight - metrics.winH);
+  metrics.maxTranslate = Math.max(0, galleryTrack.scrollWidth - metrics.winW + 48);
+  metrics.sandTop = sandboxEl.offsetTop - 120;
+  metrics.colTop = colophonEl.offsetTop - 90;
+  scrollEngine.updateBounds();
+}
+
+cacheLayoutMetrics();
+window.addEventListener('resize', cacheLayoutMetrics, { passive: true });
+window.addEventListener('load', cacheLayoutMetrics, { passive: true });
+
 let horizontalX = 0;
+let lastSectionText = '';
+let lastAxisText = '';
+let lastPlateText = '';
+let lastVelText = '';
+let lastProgText = '';
+let lastIsDark = false;
 
 scrollEngine.onUpdate(({ scrollY, velocity, progress, dt }) => {
-  // 1. Feed damped scroll state into ambient contour field & holographic hero
+  // 1. Feed damped scroll state into GPU contour field & holographic hero
   contourField.setScrollState(scrollY, velocity);
   hologramHero.setScrollProgress(scrollY);
 
-  // 2. Update HUD Telemetry
-  hudVel.textContent = `v ${Math.abs(velocity).toFixed(0).padStart(4, '0')}`;
-  hudProg.textContent = `${String(Math.round(progress * 100)).padStart(2, '0')}%`;
-  hudProgBar.style.width = `${(progress * 100).toFixed(2)}%`;
-
-  // 3. Pinned Horizontal Gallery Calculation (先往下 → 再往右 → 再往下)
-  const runwayTop = galleryRunway.offsetTop;
-  const runwayScrollable = Math.max(1, galleryRunway.offsetHeight - window.innerHeight);
-  const rawHorizProgress = (scrollY - runwayTop) / runwayScrollable;
-  const horizProgress = Math.max(0, Math.min(1, rawHorizProgress));
-
-  const maxTranslate = Math.max(0, galleryTrack.scrollWidth - window.innerWidth + 48);
-  const targetX = horizProgress * maxTranslate;
-  // Subtle secondary damping on horizontal track + restrained inertia skew
-  horizontalX += (targetX - horizontalX) * (1 - Math.exp(-14 * dt));
-  const skew = Math.max(-2.2, Math.min(2.2, (velocity / 1800) * (rawHorizProgress > 0 && rawHorizProgress < 1 ? 1 : 0)));
-
-  galleryTrack.style.transform = `translate3d(${-horizontalX.toFixed(2)}px, 0, 0) skewX(${skew.toFixed(2)}deg)`;
-  galleryRailFill.style.width = `${(horizProgress * 100).toFixed(2)}%`;
-
-  const plateIdx = Math.min(4, Math.floor(horizProgress * 4) + 1);
-  galleryIndicator.textContent = `PLATE 0${plateIdx} / 04`;
-
-  // 4. Active Section & Dark/Light Header Contrast Adaptation
-  const manTop = manifestoEl.offsetTop - 90;
-  const sandTop = sandboxEl.offsetTop - 120;
-  const colTop = colophonEl.offsetTop - 90;
-
-  const isDarkBand = (scrollY >= manTop && scrollY < runwayTop - 40) || scrollY >= colTop;
-  hudHeader.classList.toggle('is-dark', isDarkBand);
-
-  if (scrollY < manTop) {
-    hudSection.textContent = '01 / OVERTURE';
-    hudAxis.textContent = 'AXIS: Y ↓';
-  } else if (scrollY < runwayTop - 20) {
-    hudSection.textContent = '02 / MANIFESTO';
-    hudAxis.textContent = 'AXIS: Y ↓';
-  } else if (scrollY < sandTop) {
-    hudSection.textContent = `03 / EXHIBITION (0${plateIdx})`;
-    hudAxis.textContent = 'AXIS: X →';
-  } else {
-    hudSection.textContent = '04 / TRANSFORM LAB';
-    hudAxis.textContent = 'AXIS: Y ↓';
+  // 2. Update HUD Telemetry (only touch DOM text when values change)
+  const velText = `v ${Math.abs(velocity).toFixed(0).padStart(4, '0')}`;
+  if (velText !== lastVelText) {
+    hudVel.textContent = velText;
+    lastVelText = velText;
   }
 
-  // 5. Render Visual Canvases
+  const progText = `${String(Math.round(progress * 100)).padStart(2, '0')}%`;
+  if (progText !== lastProgText) {
+    hudProg.textContent = progText;
+    lastProgText = progText;
+  }
+
+  // Pure GPU transform for progress bar (no layout reflow)
+  hudProgBar.style.transform = `scaleX(${progress.toFixed(4)})`;
+
+  // 3. Pinned Horizontal Gallery Calculation (先往下 → 再往右 → 再往下)
+  const rawHorizProgress = (scrollY - metrics.runwayTop) / metrics.runwayScrollable;
+  const horizProgress = Math.max(0, Math.min(1, rawHorizProgress));
+  const inCorridor = rawHorizProgress > 0 && rawHorizProgress < 1;
+
+  const targetX = horizProgress * metrics.maxTranslate;
+  horizontalX += (targetX - horizontalX) * (1 - Math.exp(-16 * dt));
+  const skew = inCorridor ? Math.max(-1.8, Math.min(1.8, velocity / 2200)) : 0;
+
+  galleryTrack.style.transform = `translate3d(${(-horizontalX).toFixed(2)}px, 0, 0) skewX(${skew.toFixed(2)}deg)`;
+  galleryRailFill.style.transform = `scaleX(${horizProgress.toFixed(4)})`;
+
+  const plateIdx = Math.min(4, Math.floor(horizProgress * 4) + 1);
+  const plateText = `PLATE 0${plateIdx} / 04`;
+  if (plateText !== lastPlateText) {
+    galleryIndicator.textContent = plateText;
+    lastPlateText = plateText;
+  }
+
+  // 4. Active Section & Dark/Light Header Contrast Adaptation
+  const isDarkBand = (scrollY >= metrics.manTop && scrollY < metrics.runwayTop - 40) || scrollY >= metrics.colTop;
+  if (isDarkBand !== lastIsDark) {
+    hudHeader.classList.toggle('is-dark', isDarkBand);
+    lastIsDark = isDarkBand;
+  }
+
+  let nextSection, nextAxis;
+  if (scrollY < metrics.manTop) {
+    nextSection = '01 / OVERTURE';
+    nextAxis = 'AXIS: Y ↓';
+  } else if (scrollY < metrics.runwayTop - 20) {
+    nextSection = '02 / MANIFESTO';
+    nextAxis = 'AXIS: Y ↓';
+  } else if (scrollY < metrics.sandTop) {
+    nextSection = `03 / EXHIBITION (0${plateIdx})`;
+    nextAxis = 'AXIS: X →';
+  } else {
+    nextSection = '04 / TRANSFORM LAB';
+    nextAxis = 'AXIS: Y ↓';
+  }
+
+  if (nextSection !== lastSectionText) {
+    hudSection.textContent = nextSection;
+    lastSectionText = nextSection;
+  }
+  if (nextAxis !== lastAxisText) {
+    hudAxis.textContent = nextAxis;
+    lastAxisText = nextAxis;
+  }
+
+  // 5. Render GPU & Dirty-Flagged Canvases
   contourField.render(dt);
-  if (scrollY < window.innerHeight * 1.4) {
+  if (scrollY < metrics.winH * 1.25) {
     hologramHero.render(dt);
   }
 
-  // Sandbox timeline animation
   if (labAnimating) {
     const elapsed = (performance.now() - labAnimStart) / 1500;
     const ease = elapsed >= 1 ? 1 : 1 - Math.pow(1 - elapsed, 3);

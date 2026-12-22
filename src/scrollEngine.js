@@ -1,10 +1,10 @@
 /**
  * Frame-rate independent Exponential-Decay Damped Scroll Engine
- * Formula: current += (target - current) * (1 - exp(-lambda * dt))
- * Produces a heavy, silky, chase-like inertia across 60Hz / 120Hz / 144Hz displays.
+ * Zero layout reads on wheel events; pure exponential chase:
+ *   current += (target - current) * (1 - exp(-lambda * dt))
  */
 export class DampedScrollEngine {
-  constructor({ lambda = 7.2, wheelMultiplier = 1.08 } = {}) {
+  constructor({ lambda = 7.6, wheelMultiplier = 1.1 } = {}) {
     this.lambda = lambda;
     this.wheelMultiplier = wheelMultiplier;
     this.current = window.scrollY || 0;
@@ -13,7 +13,7 @@ export class DampedScrollEngine {
     this.maxScroll = 0;
     this.listeners = new Set();
     this.lastTime = performance.now();
-    this.isProgrammatic = false;
+    this.lastAppliedY = this.current;
     this.isLocked = false;
     this.rafId = null;
 
@@ -59,7 +59,6 @@ export class DampedScrollEngine {
   bindEvents() {
     window.addEventListener('resize', () => this.updateBounds(), { passive: true });
 
-    // Intercept wheel for exponential-decay damped chasing
     window.addEventListener(
       'wheel',
       (e) => {
@@ -67,7 +66,6 @@ export class DampedScrollEngine {
           e.preventDefault();
           return;
         }
-        // Allow native scroll inside scrollable sub-panels if needed
         const plateEditorial = e.target.closest?.('.plate-editorial');
         if (plateEditorial && plateEditorial.scrollHeight > plateEditorial.clientHeight + 2) {
           const atTop = plateEditorial.scrollTop <= 0 && e.deltaY < 0;
@@ -78,38 +76,31 @@ export class DampedScrollEngine {
         }
 
         e.preventDefault();
-        this.updateBounds();
 
-        // Normalize deltaMode (pixels vs lines vs pages)
         let delta = e.deltaY;
         if (e.deltaMode === 1) delta *= 36;
         else if (e.deltaMode === 2) delta *= window.innerHeight * 0.85;
-
-        // Also respect horizontal trackpad swipe inside horizontal corridor
-        if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
-          delta = e.deltaX;
-        }
+        if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) delta = e.deltaX;
 
         this.target = this.clamp(this.target + delta * this.wheelMultiplier, 0, this.maxScroll);
       },
       { passive: false }
     );
 
-    // Sync if user drags native scrollbar or uses touch scrolling
+    // Sync only if user physically drags native scrollbar (ignoring our own scrollTo)
     window.addEventListener(
       'scroll',
       () => {
-        if (this.isProgrammatic) return;
         const nativeY = window.scrollY || 0;
-        if (Math.abs(nativeY - this.current) > 2) {
+        if (Math.abs(nativeY - this.lastAppliedY) > 3) {
           this.current = nativeY;
           this.target = nativeY;
+          this.lastAppliedY = nativeY;
         }
       },
       { passive: true }
     );
 
-    // Keyboard navigation with same damped feel
     window.addEventListener('keydown', (e) => {
       if (this.isLocked) return;
       const tag = document.activeElement?.tagName;
@@ -118,18 +109,15 @@ export class DampedScrollEngine {
       const step = window.innerHeight * 0.65;
       if (e.key === 'ArrowDown' || e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey)) {
         e.preventDefault();
-        this.updateBounds();
         this.target = this.clamp(this.target + (e.key === 'ArrowDown' ? 140 : step), 0, this.maxScroll);
       } else if (e.key === 'ArrowUp' || e.key === 'PageUp' || (e.key === ' ' && e.shiftKey)) {
         e.preventDefault();
-        this.updateBounds();
         this.target = this.clamp(this.target - (e.key === 'ArrowUp' ? 140 : step), 0, this.maxScroll);
       } else if (e.key === 'Home') {
         e.preventDefault();
         this.target = 0;
       } else if (e.key === 'End') {
         e.preventDefault();
-        this.updateBounds();
         this.target = this.maxScroll;
       }
     });
@@ -142,22 +130,22 @@ export class DampedScrollEngine {
     const prev = this.current;
     const diff = this.target - this.current;
 
-    // Exact frame-rate independent exponential decay
     const alpha = 1 - Math.exp(-this.lambda * dt);
-    if (Math.abs(diff) > 0.04) {
+    if (Math.abs(diff) > 0.08) {
       this.current += diff * alpha;
-      this.isProgrammatic = true;
-      window.scrollTo(0, this.current);
-      // Clear programmatic flag on next microtask so native scrollbar drag stays detected
-      queueMicrotask(() => {
-        this.isProgrammatic = false;
-      });
+      const rounded = Math.round(this.current * 2) / 2;
+      if (Math.abs(rounded - this.lastAppliedY) >= 0.5) {
+        this.lastAppliedY = rounded;
+        window.scrollTo(0, rounded);
+      }
     } else if (Math.abs(diff) > 0) {
       this.current = this.target;
+      this.lastAppliedY = this.current;
+      window.scrollTo(0, this.current);
     }
 
     const instantVel = (this.current - prev) / dt;
-    this.velocity += (instantVel - this.velocity) * (1 - Math.exp(-12 * dt));
+    this.velocity += (instantVel - this.velocity) * (1 - Math.exp(-14 * dt));
 
     const progress = this.maxScroll > 0 ? this.current / this.maxScroll : 0;
     const state = {
