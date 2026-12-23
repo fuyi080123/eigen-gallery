@@ -45,10 +45,20 @@
         <span class="hud-sep">|</span>
         <span id="hud-progress">00%</span>
       </div>
-      <button id="audio-toggle" class="audio-btn mono" type="button" aria-pressed="false" title="Toggle Precision Acoustic Feedback">
-        <span class="audio-dot"></span>
-        <span id="audio-label">AUDIO: OFF</span>
-      </button>
+      <div class="audio-control">
+        <button id="audio-toggle" class="audio-btn mono" type="button" aria-pressed="false" title="Toggle Precision Acoustics &amp; Cello Ambience">
+          <span class="audio-dot"></span>
+          <span id="audio-label">AUDIO: OFF</span>
+        </button>
+        <div class="audio-popover mono" role="region" aria-label="Master Audio Level">
+          <div class="audio-pop-head">
+            <span>MASTER LEVEL</span>
+            <span id="audio-vol-val" class="klein-text">60%</span>
+          </div>
+          <input id="audio-volume" type="range" min="0" max="100" step="1" value="60" />
+          <div class="audio-pop-foot">SOFT LIMITER · SAVED LOCALLY</div>
+        </div>
+      </div>
       <button id="menu-toggle" class="menu-btn mono" type="button" aria-expanded="false">
         <span>INDEX</span>
         <span class="menu-bars"><i></i><i></i></span>

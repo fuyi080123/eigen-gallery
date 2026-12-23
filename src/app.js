@@ -48,9 +48,23 @@ const contourField = new ContourField(document.getElementById('contour-canvas'))
 const hologramHero = new HologramHero(document.getElementById('hologram-canvas'));
 const soundEngine = new SoundEngine();
 
-// Audio Toggle Pill
+// Audio Toggle Pill & Master Volume Fader (persisted in localStorage)
 const audioBtn = document.getElementById('audio-toggle');
 const audioLabel = document.getElementById('audio-label');
+const audioVolSlider = document.getElementById('audio-volume');
+const audioVolVal = document.getElementById('audio-vol-val');
+
+if (audioVolSlider) {
+  const initPct = Math.round(soundEngine.getVolume() * 100);
+  audioVolSlider.value = String(initPct);
+  if (audioVolVal) audioVolVal.textContent = `${initPct}%`;
+  audioVolSlider.addEventListener('input', () => {
+    const pct = parseInt(audioVolSlider.value, 10);
+    soundEngine.setVolume(pct / 100);
+    if (audioVolVal) audioVolVal.textContent = `${pct}%`;
+  });
+}
+
 audioBtn?.addEventListener('click', () => {
   const on = soundEngine.toggle();
   audioBtn.classList.toggle('is-on', on);

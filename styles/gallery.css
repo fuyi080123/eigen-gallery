@@ -222,6 +222,83 @@ main {
 
 .hud-sep { opacity: 0.35; }
 
+.audio-control {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.audio-popover {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 210px;
+  padding: 12px 14px;
+  background: rgba(255, 255, 255, 0.96);
+  color: var(--ink);
+  border: 1px solid var(--line-light);
+  box-shadow: 0 16px 36px rgba(11, 14, 21, 0.12);
+  opacity: 0;
+  transform: translateY(-4px);
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+  z-index: 120;
+}
+
+/* Invisible hover bridge so moving mouse down into popover never closes it */
+.audio-popover::before {
+  content: '';
+  position: absolute;
+  top: -12px;
+  left: 0;
+  right: 0;
+  height: 12px;
+}
+
+.audio-control:hover .audio-popover,
+.audio-control:focus-within .audio-popover {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.hud-header.is-dark .audio-popover {
+  background: rgba(16, 21, 33, 0.96);
+  color: var(--ink-light);
+  border-color: var(--line-dark);
+}
+
+.audio-pop-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  color: var(--ink-muted);
+  margin-bottom: 8px;
+}
+
+.hud-header.is-dark .audio-pop-head {
+  color: var(--ink-light-muted);
+}
+
+.hud-header.is-dark .audio-pop-head .klein-text {
+  color: var(--klein-bright);
+}
+
+.audio-popover input[type="range"] {
+  width: 100%;
+  accent-color: var(--klein);
+  cursor: pointer;
+}
+
+.audio-pop-foot {
+  margin-top: 8px;
+  font-size: 8.5px;
+  letter-spacing: 0.14em;
+  color: var(--ink-muted);
+  opacity: 0.8;
+}
+
 .audio-btn {
   display: inline-flex;
   align-items: center;
