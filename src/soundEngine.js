@@ -67,61 +67,59 @@ export class SoundEngine {
   // Button click audio intentionally muted
   playUIClick() {}
 
-  // Precision Magnetic Hardware Latch (filtered micro-transient + tight metallic cavity resonance)
+  // Dense, zero-tolerance neodymium/titanium magnetic snap ("pa-da", < 40ms, bone-dry)
   playResonance() {
     if (!this.enabled) return;
     const ctx = this.ensureContext();
     if (!ctx) return;
     const t = ctx.currentTime;
 
-    // 1. Ultra-clean 10ms filtered pneumatic/mechanical latch click (noise burst)
-    const bufLen = Math.floor(ctx.sampleRate * 0.014);
-    const noiseBuf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
-    const data = noiseBuf.getChannelData(0);
-    for (let i = 0; i < bufLen; i++) {
-      const env = Math.pow(1 - i / bufLen, 2.2);
-      data[i] = (Math.random() * 2 - 1) * env;
-    }
-    const noise = ctx.createBufferSource();
-    noise.buffer = noiseBuf;
+    const triggerMicroSnap = (offset, bodyF0, bodyF1, edgeFreq, bodyGain, edgeGain) => {
+      const start = t + offset;
 
-    const clickFilter = ctx.createBiquadFilter();
-    clickFilter.type = 'bandpass';
-    clickFilter.frequency.setValueAtTime(1850, t);
-    clickFilter.Q.setValueAtTime(1.8, t);
-
-    const clickGain = ctx.createGain();
-    clickGain.gain.setValueAtTime(0.065, t);
-    clickGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.015);
-
-    noise.connect(clickFilter);
-    clickFilter.connect(clickGain);
-    clickGain.connect(ctx.destination);
-    noise.start(t);
-
-    // 2. Tight, dry damped metallic-magnetic body lock (0.26s clean decay)
-    const bodyFilter = ctx.createBiquadFilter();
-    bodyFilter.type = 'lowpass';
-    bodyFilter.frequency.setValueAtTime(1200, t);
-    bodyFilter.connect(ctx.destination);
-
-    [
-      { freq: 220, peak: 0.032, dur: 0.24 },
-      { freq: 587.33, peak: 0.010, dur: 0.16 },
-    ].forEach(({ freq, peak, dur }) => {
+      // Dense solid-mass impact impulse (8-12ms, zero tonal tail)
       const osc = ctx.createOscillator();
-      const g = ctx.createGain();
+      const gBody = ctx.createGain();
       osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, t);
+      osc.frequency.setValueAtTime(bodyF0, start);
+      osc.frequency.exponentialRampToValueAtTime(bodyF1, start + 0.011);
 
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.linearRampToValueAtTime(peak, t + 0.004);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      gBody.gain.setValueAtTime(0.0001, start);
+      gBody.gain.linearRampToValueAtTime(bodyGain, start + 0.0012);
+      gBody.gain.exponentialRampToValueAtTime(0.0001, start + 0.014);
 
-      osc.connect(g);
-      g.connect(bodyFilter);
-      osc.start(t);
-      osc.stop(t + dur + 0.02);
-    });
+      osc.connect(gBody);
+      gBody.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + 0.018);
+
+      // Razor-tight metallic/ceramic zero-tolerance contact click (5ms filtered impulse)
+      const bufLen = Math.floor(ctx.sampleRate * 0.006);
+      const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < bufLen; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufLen, 3.0);
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(edgeFreq, start);
+      bp.Q.setValueAtTime(2.6, start);
+
+      const gEdge = ctx.createGain();
+      gEdge.gain.setValueAtTime(edgeGain, start);
+      gEdge.gain.exponentialRampToValueAtTime(0.0001, start + 0.0065);
+
+      src.connect(bp);
+      bp.connect(gEdge);
+      gEdge.connect(ctx.destination);
+      src.start(start);
+    };
+
+    // Double-contact zero-tolerance magnetic latch: "pa" (0ms) -> "da" (16ms)
+    triggerMicroSnap(0.0,   190, 68,  3200, 0.055, 0.055);
+    triggerMicroSnap(0.016, 280, 95,  2550, 0.075, 0.075);
   }
 }
