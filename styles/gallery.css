@@ -809,6 +809,38 @@ main {
   background: rgba(0, 47, 167, 0.06);
 }
 
+.calibration-pips {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--line-light);
+  background: #ffffff;
+}
+
+.pip-label {
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  color: var(--ink-muted);
+  margin-right: 4px;
+}
+
+.pip {
+  display: block;
+  width: 7px;
+  height: 7px;
+  border: 1px solid rgba(0, 47, 167, 0.35);
+  background: transparent;
+  transition: background 0.35s ease, box-shadow 0.35s ease, transform 0.35s ease;
+}
+
+.pip.is-lit {
+  background: var(--klein);
+  border-color: var(--klein);
+  box-shadow: 0 0 8px rgba(0, 47, 167, 0.55);
+  transform: scale(1.1);
+}
+
 .gallery-track {
   display: flex;
   align-items: center;
@@ -819,16 +851,21 @@ main {
 }
 
 .plate {
-  flex: 0 0 min(1160px, 88vw);
-  height: min(620px, calc(100vh - var(--header-h) - 135px));
+  flex: 0 0 min(1200px, 90vw);
+  height: min(630px, calc(100vh - var(--header-h) - 130px));
   background: var(--bg-surface);
   border: 1px solid var(--line-light);
   display: grid;
-  grid-template-columns: 0.92fr 1.18fr;
+  grid-template-columns: 0.72fr 1.28fr;
   box-shadow: 0 20px 48px rgba(11, 14, 21, 0.06);
   overflow: hidden;
   contain: layout style paint;
-  transition: border-color 0.3s ease;
+  transition: border-color 0.4s ease, box-shadow 0.4s ease;
+}
+
+.plate.is-calibrated {
+  border-color: rgba(0, 47, 167, 0.55);
+  box-shadow: 0 24px 56px rgba(0, 47, 167, 0.11);
 }
 
 .plate:hover {
@@ -859,10 +896,128 @@ main {
 }
 
 .plate-title {
-  margin: 12px 0 10px;
-  font-size: clamp(1.9rem, 2.8vw, 2.8rem);
-  line-height: 1.08;
+  margin: 10px 0 4px;
+  font-size: clamp(1.85rem, 2.5vw, 2.55rem);
+  line-height: 1.06;
   font-weight: 500;
+}
+
+/* Solemn Play Calibration Instrument Card */
+.calibration-card {
+  padding: 14px 16px;
+  border: 1px solid var(--line-light);
+  border-left: 2px solid var(--ink);
+  background: rgba(243, 244, 246, 0.65);
+  transition: border-color 0.4s ease, background 0.4s ease;
+}
+
+.calibration-card.is-solved {
+  border-color: rgba(0, 47, 167, 0.28);
+  border-left-color: var(--klein);
+  background: rgba(0, 47, 167, 0.045);
+}
+
+.calib-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  color: var(--ink-muted);
+  margin-bottom: 8px;
+}
+
+.calib-state {
+  padding: 2px 6px;
+  border: 1px solid var(--line-light);
+  font-size: 9px;
+  transition: all 0.3s ease;
+}
+
+.calibration-card.is-solved .calib-state {
+  background: var(--klein);
+  border-color: var(--klein);
+  color: #ffffff;
+}
+
+.calib-prompt {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--ink);
+}
+
+.calib-epiphany {
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 1px solid transparent;
+  transition: max-height 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease, margin-top 0.4s ease, padding-top 0.4s ease;
+}
+
+.calibration-card.is-solved .calib-epiphany {
+  max-height: 140px;
+  opacity: 1;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top-color: rgba(0, 47, 167, 0.2);
+}
+
+.calib-epiphany > span {
+  display: block;
+  font-size: 9.5px;
+  letter-spacing: 0.15em;
+  margin-bottom: 4px;
+}
+
+.calib-epiphany p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+/* Collapsible Academic Footnote (hidden by default) */
+.def-drawer {
+  border-top: 1px solid var(--line-light);
+  border-bottom: 1px solid var(--line-light);
+  padding: 8px 0;
+}
+
+.def-drawer summary {
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--ink-muted);
+  cursor: pointer;
+  user-select: none;
+}
+
+.def-drawer summary::-webkit-details-marker {
+  display: none;
+}
+
+.def-drawer summary i {
+  font-style: normal;
+  font-size: 13px;
+  color: var(--klein);
+  transition: transform 0.25s ease;
+}
+
+.def-drawer[open] summary i {
+  transform: rotate(45deg);
+}
+
+.def-drawer p {
+  margin: 8px 0 2px;
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--ink-muted);
 }
 
 .plate-title em {

@@ -223,71 +223,105 @@
             <span>03 / LINEAR ALGEBRA EXHIBITION CORRIDOR</span>
           </div>
           <div class="gallery-topbar-right">
+            <div class="calibration-pips" id="calibration-pips" title="Spatial Calibrations Discovered">
+              <span class="pip-label">DISCOVERY</span>
+              <i class="pip" data-pip="1"></i>
+              <i class="pip" data-pip="2"></i>
+              <i class="pip" data-pip="3"></i>
+              <i class="pip" data-pip="4"></i>
+            </div>
             <span id="gallery-plate-indicator">PLATE 01 / 04</span>
-            <span class="hint-drag">DRAG VECTORS DIRECTLY ON CANVAS</span>
           </div>
         </div>
 
         <!-- Horizontal Translating Track -->
         <div id="gallery-track" class="gallery-track">
           <!-- PLATE 01: BASIS & SPAN -->
-          <article class="plate" data-plate="01">
+          <article class="plate" data-plate="01" id="plate-el-1">
             <div class="plate-editorial">
-              <div class="plate-meta mono">
-                <span class="plate-num">PLATE 01</span>
-                <span>BASIS &amp; LINEAR SPAN</span>
+              <div>
+                <div class="plate-meta mono">
+                  <span class="plate-num">PLATE 01</span>
+                  <span>BASIS &amp; SPAN</span>
+                </div>
+                <h2 class="plate-title serif">
+                  空间的编织<br /><em>Basis &amp; Span</em>
+                </h2>
               </div>
-              <h2 class="plate-title serif">
-                空间的编织<br /><em>Basis &amp; Span</em>
-              </h2>
-              <p class="plate-body">
-                整个二维平面并非生来就有刻度，而是由两个基向量 <strong class="klein-text mono">î</strong> 与 <strong class="crimson-text mono">ĵ</strong> 通过线性组合 <em>a·î + b·ĵ</em> 编织出来的网格。
-              </p>
-              <p class="plate-body muted">
-                试着在右侧画布中<strong>直接拖动箭头端点</strong>。当两个基向量重合在同一条直线上时，观察整个二维空间如何瞬间坍缩成一维直线。
-              </p>
+
+              <div class="calibration-card" id="calib-card-1">
+                <div class="calib-head mono">
+                  <span class="calib-tag">CALIBRATION 01</span>
+                  <span class="calib-state" data-calib-state>AWAITING</span>
+                </div>
+                <p class="calib-prompt">
+                  直接拖动右侧的<strong class="klein-text">蓝箭头</strong>或<strong class="crimson-text">红箭头</strong>，试着让整个二维网格<strong>坍缩成一条直线</strong>。
+                </p>
+                <div class="calib-epiphany" data-calib-epiphany>
+                  <span class="mono klein-text">EPIPHANY · 维度坍缩</span>
+                  <p>当两个基向量共线，它们再也撑不起二维平面——这就是教材里晦涩的「线性相关」。</p>
+                </div>
+              </div>
+
               <div class="plate-telemetry mono" id="telemetry-plate-1">
                 <div class="tele-box">
                   <span class="tele-label">î (COL 1)</span>
-                  <span class="tele-val klein-text" data-field="i">[1.00, 0.00]</span>
+                  <span class="tele-val klein-text" data-field="i">[1.20, 0.20]</span>
                 </div>
                 <div class="tele-box">
                   <span class="tele-label">ĵ (COL 2)</span>
-                  <span class="tele-val crimson-text" data-field="j">[0.00, 1.00]</span>
+                  <span class="tele-val crimson-text" data-field="j">[0.40, 1.10]</span>
                 </div>
                 <div class="tele-box">
-                  <span class="tele-label">RANK / SPAN</span>
+                  <span class="tele-label">DIMENSION</span>
                   <span class="tele-val" data-field="rank">DIM 2 · ℝ²</span>
                 </div>
               </div>
+
+              <details class="def-drawer">
+                <summary class="mono"><span>DEF. 数学注脚</span><i>+</i></summary>
+                <p>二维空间的所有点都可由两个不共线的基向量线性组合 <em>a·î + b·ĵ</em> 到达；一旦共线，张成空间（Span）的秩（Rank）从 2 降为 1。</p>
+              </details>
+
               <div class="plate-presets mono">
-                <button type="button" data-plate-preset="1:standard">STANDARD I</button>
-                <button type="button" data-plate-preset="1:oblique">OBLIQUE GRID</button>
-                <button type="button" data-plate-preset="1:collapse">COLLINEAR (RANK 1)</button>
+                <button type="button" data-plate-preset="1:standard">RESET I</button>
+                <button type="button" data-plate-preset="1:oblique">OBLIQUE</button>
+                <button type="button" data-plate-preset="1:collapse">SHOW COLLAPSE</button>
               </div>
             </div>
             <div class="plate-canvas-wrap">
               <canvas class="la-canvas" id="canvas-plate-1" data-mode="basis"></canvas>
-              <div class="canvas-caption mono">INTERACTIVE · DRAG î &amp; ĵ HANDLES</div>
+              <div class="canvas-caption mono">DRAG î &amp; ĵ HANDLES · MAGNETIC DETENT ACTIVE</div>
             </div>
           </article>
 
           <!-- PLATE 02: MATRIX AS TRANSFORMATION -->
-          <article class="plate" data-plate="02">
+          <article class="plate" data-plate="02" id="plate-el-2">
             <div class="plate-editorial">
-              <div class="plate-meta mono">
-                <span class="plate-num">PLATE 02</span>
-                <span>MATRIX AS LINEAR MAP</span>
+              <div>
+                <div class="plate-meta mono">
+                  <span class="plate-num">PLATE 02</span>
+                  <span>MATRIX AS MAP</span>
+                </div>
+                <h2 class="plate-title serif">
+                  矩阵即落点<br /><em>Columns Are Destiny</em>
+                </h2>
               </div>
-              <h2 class="plate-title serif">
-                矩阵即变换<br /><em>Columns Are Destiny</em>
-              </h2>
-              <p class="plate-body">
-                不要再把 <span class="mono">2×2</span> 矩阵看成四个孤立的数字。它的<strong>第一列</strong>记录了变换后 <strong class="klein-text mono">î</strong> 的落点，<strong>第二列</strong>记录了 <strong class="crimson-text mono">ĵ</strong> 的落点。
-              </p>
-              <p class="plate-body muted">
-                因为线性变换保持网格平行且等距，任意向量 <em>v = x·î + y·ĵ</em> 的去向，都完全由这两列唯一决定。
-              </p>
+
+              <div class="calibration-card" id="calib-card-2">
+                <div class="calib-head mono">
+                  <span class="calib-tag">CALIBRATION 02</span>
+                  <span class="calib-state" data-calib-state>AWAITING</span>
+                </div>
+                <p class="calib-prompt">
+                  将<strong class="klein-text">蓝箭头</strong>拖入上方蓝十字准星 <span class="mono">(0, 1)</span>，将<strong class="crimson-text">红箭头</strong>拖入左侧红准星 <span class="mono">(-1, 0)</span>，完成一次 <strong>90° 逆时针旋转</strong>。
+                </p>
+                <div class="calib-epiphany" data-calib-epiphany>
+                  <span class="mono klein-text">EPIPHANY · 列即基向量</span>
+                  <p>你刚亲手写出了 90° 旋转矩阵 [[0, −1], [1, 0]]——矩阵的两列其实就是新基向量的坐标。</p>
+                </div>
+              </div>
+
               <div class="matrix-live-card mono" id="telemetry-plate-2">
                 <span class="matrix-label">A =</span>
                 <div class="matrix-bracket">
@@ -301,38 +335,55 @@
                   </div>
                 </div>
                 <div class="matrix-note">
-                  <div>← col 1: T(î)</div>
-                  <div>← col 2: T(ĵ)</div>
+                  <div>← col 1: î</div>
+                  <div>← col 2: ĵ</div>
                 </div>
               </div>
+
+              <details class="def-drawer">
+                <summary class="mono"><span>DEF. 数学注脚</span><i>+</i></summary>
+                <p>线性变换保持网格平行且等距，因此只要记录变换后 <em>î</em> 和 <em>ĵ</em> 的落点坐标并排成两列，就完全锁定了整个空间中任意向量的去向。</p>
+              </details>
+
               <div class="plate-presets mono">
                 <button type="button" data-plate-preset="2:shear">SHEAR</button>
                 <button type="button" data-plate-preset="2:rotate45">ROTATE 45°</button>
-                <button type="button" data-plate-preset="2:scale">ANISOTROPIC</button>
+                <button type="button" data-plate-preset="2:scale">SCALE</button>
               </div>
             </div>
             <div class="plate-canvas-wrap">
               <canvas class="la-canvas" id="canvas-plate-2" data-mode="matrix"></canvas>
-              <div class="canvas-caption mono">LIVE MATRIX ↔ GEOMETRY COUPLING</div>
+              <div class="canvas-caption mono">ALIGN VECTORS WITH OPTICAL RETICLES</div>
             </div>
           </article>
 
           <!-- PLATE 03: DETERMINANT -->
-          <article class="plate" data-plate="03">
+          <article class="plate" data-plate="03" id="plate-el-3">
             <div class="plate-editorial">
-              <div class="plate-meta mono">
-                <span class="plate-num">PLATE 03</span>
-                <span>DETERMINANT &amp; ORIENTATION</span>
+              <div>
+                <div class="plate-meta mono">
+                  <span class="plate-num">PLATE 03</span>
+                  <span>SIGNED AREA</span>
+                </div>
+                <h2 class="plate-title serif">
+                  行列式的呼吸<br /><em>Signed Area Scale</em>
+                </h2>
               </div>
-              <h2 class="plate-title serif">
-                行列式的呼吸<br /><em>Signed Area Scale</em>
-              </h2>
-              <p class="plate-body">
-                行列式 <strong class="mono">det(A)</strong> 的几何本质无比纯粹：它是变换前后的<strong>面积缩放倍率</strong>。单位正方形的面积是 1，变换后阴影平行四边形的面积就是 <span class="mono">|det(A)|</span>。
-              </p>
-              <p class="plate-body muted">
-                把 <strong class="klein-text mono">î</strong> 拖到 <strong class="crimson-text mono">ĵ</strong> 的左侧——阴影将瞬间转为警示红，此时 <strong>det(A) &lt; 0</strong>，意味着整个平面像纸张一样被翻转了背面。
-              </p>
+
+              <div class="calibration-card" id="calib-card-3">
+                <div class="calib-head mono">
+                  <span class="calib-tag">CALIBRATION 03</span>
+                  <span class="calib-state" data-calib-state>AWAITING</span>
+                </div>
+                <p class="calib-prompt">
+                  试着把<strong class="klein-text">蓝箭头</strong>拖到<strong class="crimson-text">红箭头</strong>的另一侧，把整张平面像纸一样<strong>翻转过来</strong>。
+                </p>
+                <div class="calib-epiphany" data-calib-epiphany>
+                  <span class="mono klein-text">EPIPHANY · 负行列式即翻面</span>
+                  <p>阴影转为警示红的那一刻 det(A) &lt; 0：数值决定面积缩放倍数，正负号决定空间的朝向是否翻转。</p>
+                </div>
+              </div>
+
               <div class="plate-telemetry mono" id="telemetry-plate-3">
                 <div class="tele-box wide">
                   <span class="tele-label">DETERMINANT det(A)</span>
@@ -343,57 +394,80 @@
                   <span class="tele-val" data-field="orient">PRESERVED (+)</span>
                 </div>
               </div>
+
+              <details class="def-drawer">
+                <summary class="mono"><span>DEF. 数学注脚</span><i>+</i></summary>
+                <p>单位正方形的面积是 1，变换后阴影平行四边形的有向面积就是行列式 det(A) = ad − bc；面积压扁为 0 时，变换不可逆。</p>
+              </details>
+
               <div class="plate-presets mono">
                 <button type="button" data-plate-preset="3:expand">EXPAND (×2.25)</button>
-                <button type="button" data-plate-preset="3:flip">FLIP SPACE (−1)</button>
-                <button type="button" data-plate-preset="3:zero">SINGULAR (0)</button>
+                <button type="button" data-plate-preset="3:flip">FLIP (−1)</button>
+                <button type="button" data-plate-preset="3:zero">ZERO (0)</button>
               </div>
             </div>
             <div class="plate-canvas-wrap">
               <canvas class="la-canvas" id="canvas-plate-3" data-mode="determinant"></canvas>
-              <div class="canvas-caption mono">SHADED UNIT SQUARE AREA = |det(A)|</div>
+              <div class="canvas-caption mono">SHADED AREA = |det(A)| · CROSS OVER TO FLIP</div>
             </div>
           </article>
 
           <!-- PLATE 04: EIGENVECTORS -->
-          <article class="plate" data-plate="04">
+          <article class="plate" data-plate="04" id="plate-el-4">
             <div class="plate-editorial">
-              <div class="plate-meta mono">
-                <span class="plate-num">PLATE 04</span>
-                <span>EIGENVECTORS &amp; INVARIANT AXES</span>
+              <div>
+                <div class="plate-meta mono">
+                  <span class="plate-num">PLATE 04</span>
+                  <span>INVARIANT AXES</span>
+                </div>
+                <h2 class="plate-title serif">
+                  不动之轴<br /><em>Eigen-Directions</em>
+                </h2>
               </div>
-              <h2 class="plate-title serif">
-                变换中的不动之轴<br /><em>Eigen-Directions</em>
-              </h2>
-              <p class="plate-body">
-                当空间剧烈拉伸与剪切，绝大多数向量都会偏离自己原本所在的直线。但总有少数极其特殊的方向，它们<strong>只发生伸缩、绝不偏转</strong>——这就是特征向量 <span class="mono">Av = λv</span>。
-              </p>
-              <p class="plate-body muted">
-                右侧画布中的虚线发光轴即实时求解出的实特征方向。试着切换成纯旋转矩阵，观察所有实特征轴如何优雅地消失于复平面中。
-              </p>
+
+              <div class="calibration-card" id="calib-card-4">
+                <div class="calib-head mono">
+                  <span class="calib-tag">CALIBRATION 04</span>
+                  <span class="calib-state" data-calib-state>AWAITING</span>
+                </div>
+                <p class="calib-prompt">
+                  虚线是空间里<strong>只伸缩、不偏转</strong>的神秘轴线。试着旋转拖拽基向量，让<strong>所有实特征虚线彻底消失</strong>。
+                </p>
+                <div class="calib-epiphany" data-calib-epiphany>
+                  <span class="mono klein-text">EPIPHANY · 跃入复平面</span>
+                  <p>纯旋转中没有任何实向量能留在原直线上——这正是特征值变成「复数」的几何真相。</p>
+                </div>
+              </div>
+
               <div class="plate-telemetry mono" id="telemetry-plate-4">
                 <div class="tele-box">
-                  <span class="tele-label">EIGENVALUE λ₁</span>
-                  <span class="tele-val klein-text" data-field="l1">2.00</span>
+                  <span class="tele-label">λ₁</span>
+                  <span class="tele-val klein-text" data-field="l1">1.87</span>
                 </div>
                 <div class="tele-box">
-                  <span class="tele-label">EIGENVALUE λ₂</span>
-                  <span class="tele-val" data-field="l2">0.50</span>
+                  <span class="tele-label">λ₂</span>
+                  <span class="tele-val" data-field="l2">0.63</span>
                 </div>
                 <div class="tele-box">
                   <span class="tele-label">REAL AXES</span>
-                  <span class="tele-val" data-field="eigStatus">2 DISTINCT</span>
+                  <span class="tele-val" data-field="eigStatus">2 REAL AXES</span>
                 </div>
               </div>
+
+              <details class="def-drawer">
+                <summary class="mono"><span>DEF. 数学注脚</span><i>+</i></summary>
+                <p>满足 Av = λv 的非零向量称为特征向量，它所在直线在变换中保持不变，伸缩倍数 λ 即特征值。</p>
+              </details>
+
               <div class="plate-presets mono">
-                <button type="button" data-plate-preset="4:squeeze">SQUEEZE (2 REAL)</button>
-                <button type="button" data-plate-preset="4:shear">SHEAR (1 REAL)</button>
-                <button type="button" data-plate-preset="4:rotate">ROTATE (COMPLEX)</button>
+                <button type="button" data-plate-preset="4:squeeze">SQUEEZE (2)</button>
+                <button type="button" data-plate-preset="4:shear">SHEAR (1)</button>
+                <button type="button" data-plate-preset="4:rotate">ROTATE (0)</button>
               </div>
             </div>
             <div class="plate-canvas-wrap">
               <canvas class="la-canvas" id="canvas-plate-4" data-mode="eigen"></canvas>
-              <div class="canvas-caption mono">INVARIANT EIGEN-LINES COMPUTED IN REAL TIME</div>
+              <div class="canvas-caption mono">DASHED RAYS = INVARIANT EIGEN-AXES</div>
             </div>
           </article>
         </div>

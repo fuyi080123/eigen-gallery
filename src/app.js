@@ -84,12 +84,30 @@ document.querySelectorAll('[data-scroll-to]').forEach((btn) => {
 });
 
 // =========================================================================
-// 4. Interactive Linear Algebra Exhibition Plates (Act III)
+// 4. Interactive Linear Algebra Exhibition Plates (Act III · Solemn Play)
 // =========================================================================
 const canvases = [];
+const solvedCalibs = new Set();
 
-// Plate 01: Basis & Span
-const plate1 = new LinearAlgebraCanvas(document.getElementById('canvas-plate-1'), {
+function markCalibrated(id, canvasInst) {
+  if (solvedCalibs.has(id)) return;
+  solvedCalibs.add(id);
+  const card = document.getElementById(`calib-card-${id}`);
+  const plateEl = document.getElementById(`plate-el-${id}`);
+  const pip = document.querySelector(`.pip[data-pip="${id}"]`);
+  if (card) {
+    card.classList.add('is-solved');
+    const st = card.querySelector('[data-calib-state]');
+    if (st) st.textContent = 'CALIBRATED ✓';
+  }
+  plateEl?.classList.add('is-calibrated');
+  pip?.classList.add('is-lit');
+  canvasInst?.triggerResonance();
+}
+
+// Plate 01: Basis & Span — Calibrate: Collapse 2D space into 1D line
+let plate1;
+plate1 = new LinearAlgebraCanvas(document.getElementById('canvas-plate-1'), {
   mode: 'basis',
   initialMatrix: [1.2, 0.4, 0.2, 1.1],
   onChange: ({ a, b, c, d, analysis }) => {
@@ -100,14 +118,23 @@ const plate1 = new LinearAlgebraCanvas(document.getElementById('canvas-plate-1')
     const rankEl = wrap.querySelector('[data-field="rank"]');
     rankEl.textContent = analysis.rank === 2 ? 'DIM 2 · ℝ²' : analysis.rank === 1 ? 'COLLAPSED · ℝ¹' : 'ORIGIN · 0';
     rankEl.className = `tele-val ${analysis.rank < 2 ? 'crimson-text' : 'klein-text'}`;
+
+    if (Math.abs(analysis.det) < 0.08 && Math.hypot(a, c) > 0.2 && Math.hypot(b, d) > 0.2) {
+      markCalibrated(1, plate1);
+    }
   },
 });
 canvases.push(plate1);
 
-// Plate 02: Matrix as Linear Map
-const plate2 = new LinearAlgebraCanvas(document.getElementById('canvas-plate-2'), {
+// Plate 02: Matrix as Linear Map — Calibrate: 90° CCW Rotation î->(0,1), ĵ->(-1,0)
+let plate2;
+plate2 = new LinearAlgebraCanvas(document.getElementById('canvas-plate-2'), {
   mode: 'matrix',
   initialMatrix: [1.0, 0.8, 0.0, 1.0],
+  targets: [
+    { x: 0, y: 1, color: '#002FA7' },
+    { x: -1, y: 0, color: '#C42847' },
+  ],
   onChange: ({ a, b, c, d }) => {
     const wrap = document.getElementById('telemetry-plate-2');
     if (!wrap) return;
@@ -115,12 +142,17 @@ const plate2 = new LinearAlgebraCanvas(document.getElementById('canvas-plate-2')
     wrap.querySelector('[data-field="b"]').textContent = b.toFixed(2);
     wrap.querySelector('[data-field="c"]').textContent = c.toFixed(2);
     wrap.querySelector('[data-field="d"]').textContent = d.toFixed(2);
+
+    if (Math.hypot(a - 0, c - 1) < 0.16 && Math.hypot(b + 1, d - 0) < 0.16) {
+      markCalibrated(2, plate2);
+    }
   },
 });
 canvases.push(plate2);
 
-// Plate 03: Determinant
-const plate3 = new LinearAlgebraCanvas(document.getElementById('canvas-plate-3'), {
+// Plate 03: Determinant — Calibrate: Flip space orientation (det < -0.2)
+let plate3;
+plate3 = new LinearAlgebraCanvas(document.getElementById('canvas-plate-3'), {
   mode: 'determinant',
   initialMatrix: [1.5, 0.3, 0.0, 1.0],
   showArea: true,
@@ -140,13 +172,17 @@ const plate3 = new LinearAlgebraCanvas(document.getElementById('canvas-plate-3')
     } else {
       detEl.className = 'tele-val big-det crimson-text';
       orientEl.textContent = 'FLIPPED (−)';
+      if (analysis.det < -0.2) {
+        markCalibrated(3, plate3);
+      }
     }
   },
 });
 canvases.push(plate3);
 
-// Plate 04: Eigenvectors
-const plate4 = new LinearAlgebraCanvas(document.getElementById('canvas-plate-4'), {
+// Plate 04: Eigenvectors — Calibrate: Eliminate all real eigen-axes (complex rotation)
+let plate4;
+plate4 = new LinearAlgebraCanvas(document.getElementById('canvas-plate-4'), {
   mode: 'eigen',
   initialMatrix: [1.8, 0.4, 0.2, 0.7],
   showEigen: true,
@@ -171,6 +207,9 @@ const plate4 = new LinearAlgebraCanvas(document.getElementById('canvas-plate-4')
       l2El.textContent = 'CONJUGATE';
       stEl.textContent = '0 REAL AXES';
       stEl.className = 'tele-val crimson-text';
+      if (analysis.disc < -0.15) {
+        markCalibrated(4, plate4);
+      }
     }
   },
 });

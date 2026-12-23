@@ -88,6 +88,8 @@ export class LinearAlgebraCanvas {
     this.dragging = null; // 'i' | 'j' | null
     this.hovering = null;
     this.dirty = true;
+    this.resonance = 0; // 0..1 solemn Klein Blue optical pulse ring
+    this.targets = options.targets || null; // optional optical reticle targets [{x, y, color}]
     this.width = 0;
     this.height = 0;
     this.scale = 70;
@@ -124,6 +126,11 @@ export class LinearAlgebraCanvas {
   }
 
   markDirty() {
+    this.dirty = true;
+  }
+
+  triggerResonance() {
+    this.resonance = 1.0;
     this.dirty = true;
   }
 
@@ -194,14 +201,29 @@ export class LinearAlgebraCanvas {
       wx = Math.max(-3.2, Math.min(3.2, wx));
       wy = Math.max(-3.2, Math.min(3.2, wy));
 
-      // Gentle magnetic snap to 0.25 increments when very close or Shift held
+      // Magnetic detent to 0.5 grid increments
       const snap = (v) => {
         const nearest = Math.round(v * 2) / 2;
-        if (e.shiftKey || Math.abs(v - nearest) < 0.08) return nearest;
+        if (e.shiftKey || Math.abs(v - nearest) < 0.09) return nearest;
         return Math.round(v * 20) / 20;
       };
       wx = snap(wx);
       wy = snap(wy);
+
+      // Magnetic collinearity detent on Basis plate so collapsing space feels crisp
+      if (this.mode === 'basis') {
+        const ox = this.dragging === 'i' ? this.target[1] : this.target[0];
+        const oy = this.dragging === 'i' ? this.target[3] : this.target[2];
+        const oLen = Math.hypot(ox, oy);
+        if (oLen > 0.25) {
+          const cross = Math.abs(wx * oy - wy * ox) / oLen;
+          if (cross < 0.11) {
+            const proj = (wx * ox + wy * oy) / (oLen * oLen);
+            wx = Math.round(ox * proj * 20) / 20;
+            wy = Math.round(oy * proj * 20) / 20;
+          }
+        }
+      }
 
       if (this.dragging === 'i') {
         this.target[0] = wx;
@@ -247,8 +269,17 @@ export class LinearAlgebraCanvas {
       }
     }
 
+    // Advance solemn resonance wave if active
+    let pulsing = false;
+    if (this.resonance > 0.004) {
+      this.resonance *= Math.exp(-2.4 * dt);
+      pulsing = true;
+    } else {
+      this.resonance = 0;
+    }
+
     // Zero CPU/GPU cost when canvas is completely idle
-    if (!this.dirty && !settling) return;
+    if (!this.dirty && !settling && !pulsing) return;
     this.dirty = false;
 
     const ctx = this.ctx;
@@ -425,10 +456,64 @@ export class LinearAlgebraCanvas {
       });
     }
 
-    // 6. Test Vector v = (1, 1) in Matrix plate
+    // 6. Test Vector v = (1, 1) & Optical Calibration Reticles
     if (this.mode === 'matrix') {
       const [tvx, tvy] = transform(1, 1);
-      this.drawArrow(ctx, 0, 0, tvx, tvy, '#0B0E15', 1.8, `Tv=(${tvx.toFixed(1)}, ${tvy.toFixed(1)})`);
+      this.drawArrow(ctx, 0, 0, tvx, tvy, '#0B0E15', 1.6, `Tv=(${tvx.toFixed(1)}, ${tvy.toFixed(1)})`);
+    }
+
+    if (this.targets) {
+      for (const tg of this.targets) {
+        const [tx, ty] = this.toScreen(tg.x, tg.y);
+        ctx.save();
+        ctx.strokeStyle = tg.color;
+        ctx.globalAlpha = 0.5;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(tx, ty, 13, 0, Math.PI * 2);
+        ctx.moveTo(tx - 18, ty);
+        ctx.lineTo(tx + 18, ty);
+        ctx.moveTo(tx, ty - 18);
+        ctx.lineTo(tx, ty + 18);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // Collinear collapse laser highlight (when 2D space snaps to 1D line)
+    if (Math.abs(analysis.det) < 0.06 && analysis.rank === 1) {
+      const lx = Math.hypot(a, c) >= Math.hypot(b, d) ? a : b;
+      const ly = Math.hypot(a, c) >= Math.hypot(b, d) ? c : d;
+      const llen = Math.hypot(lx, ly) || 1;
+      const [s1x, s1y] = this.toScreen((-lx / llen) * 6, (-ly / llen) * 6);
+      const [s2x, s2y] = this.toScreen((lx / llen) * 6, (ly / llen) * 6);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(0, 47, 167, 0.72)';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(s1x, s1y);
+      ctx.lineTo(s2x, s2y);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Solemn Klein Blue optical resonance wave on calibration discovery
+    if (this.resonance > 0.005) {
+      const [ox, oy] = this.toScreen(0, 0);
+      const progress = 1 - this.resonance;
+      const rad = 18 + progress * this.scale * 3.8;
+      ctx.save();
+      ctx.strokeStyle = `rgba(0, 47, 167, ${(this.resonance * 0.75).toFixed(3)})`;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(ox, oy, rad, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = `rgba(37, 88, 255, ${(this.resonance * 0.35).toFixed(3)})`;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(ox, oy, rad * 0.68, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
     }
 
     // 7. Origin Dot
