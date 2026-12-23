@@ -1,9 +1,9 @@
 /**
- * Subdued Acoustic Precision Engine (Web Audio API)
- * Deep, pure, ultra-restrained low-frequency acoustics:
- *  - Button UI clicks: completely silent (disabled by design)
- *  - Grid detent: barely-audible deep muffled magnetic thump (145Hz -> 52Hz pure sine)
- *  - Calibration resonance: slow-breathing deep pure-sine hall fifth (110Hz + 164.8Hz)
+ * Balanced Acoustic Precision Engine (Web Audio API)
+ * Warm, pure, museum-grade middle-register acoustics (felt-piano / glass warmth):
+ *  - Button UI clicks: silent
+ *  - Grid detent: clean, soft tactile click (360Hz -> 150Hz pure sine)
+ *  - Calibration resonance: warm pure-sine fifth (C4 261.63Hz + G4 392.00Hz)
  */
 export class SoundEngine {
   constructor() {
@@ -31,11 +31,11 @@ export class SoundEngine {
     return this.enabled;
   }
 
-  // Deep, muffled, barely-there magnetic pulse when a vector snaps to grid
+  // Clean, soft felt/wood tactile detent when a vector snaps to grid
   playDetent() {
     if (!this.enabled) return;
     const nowMs = performance.now();
-    if (nowMs - this.lastTickTime < 75) return;
+    if (nowMs - this.lastTickTime < 65) return;
     this.lastTickTime = nowMs;
 
     const ctx = this.ensureContext();
@@ -47,27 +47,27 @@ export class SoundEngine {
     const gain = ctx.createGain();
 
     osc.type = 'sine';
-    osc.frequency.setValueAtTime(145, t);
-    osc.frequency.exponentialRampToValueAtTime(52, t + 0.036);
+    osc.frequency.setValueAtTime(360, t);
+    osc.frequency.exponentialRampToValueAtTime(150, t + 0.026);
 
     filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(240, t);
+    filter.frequency.setValueAtTime(750, t);
 
     gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.linearRampToValueAtTime(0.022, t + 0.006);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.042);
+    gain.gain.linearRampToValueAtTime(0.024, t + 0.004);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.032);
 
     osc.connect(filter);
     filter.connect(gain);
     gain.connect(ctx.destination);
     osc.start(t);
-    osc.stop(t + 0.048);
+    osc.stop(t + 0.038);
   }
 
-  // Button click audio intentionally muted to keep interface serene
+  // Button click audio intentionally muted
   playUIClick() {}
 
-  // Deep, pure, slow-breathing architectural hall resonance (A2 110Hz + E3 164.81Hz)
+  // Warm, pure middle-register fifth (C4 261.63Hz + G4 392.00Hz)
   playResonance() {
     if (!this.enabled) return;
     const ctx = this.ensureContext();
@@ -76,12 +76,12 @@ export class SoundEngine {
 
     const filter = ctx.createBiquadFilter();
     filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(340, t);
+    filter.frequency.setValueAtTime(950, t);
     filter.connect(ctx.destination);
 
     const voices = [
-      { freq: 110.0, peak: 0.034, dur: 2.3 },   // Deep A2 foundation
-      { freq: 164.81, peak: 0.018, dur: 2.6 },  // Pure fifth E3 subtle warmth
+      { freq: 261.63, peak: 0.028, dur: 1.45 }, // C4 warm core
+      { freq: 392.0, peak: 0.016, dur: 1.65 },  // G4 clean fifth
     ];
 
     voices.forEach(({ freq, peak, dur }) => {
@@ -90,15 +90,14 @@ export class SoundEngine {
       osc.type = 'sine';
       osc.frequency.setValueAtTime(freq, t);
 
-      // Slow 320ms breath-in so it never startles, followed by silky exponential fade
       gain.gain.setValueAtTime(0.0001, t);
-      gain.gain.linearRampToValueAtTime(peak, t + 0.32);
+      gain.gain.linearRampToValueAtTime(peak, t + 0.11);
       gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
 
       osc.connect(gain);
       gain.connect(filter);
       osc.start(t);
-      osc.stop(t + dur + 0.08);
+      osc.stop(t + dur + 0.06);
     });
   }
 }
