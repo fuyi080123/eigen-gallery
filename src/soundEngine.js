@@ -67,7 +67,7 @@ export class SoundEngine {
   // Button click audio intentionally muted
   playUIClick() {}
 
-  // Warm, pure middle-register fifth (C4 261.63Hz + G4 392.00Hz)
+  // Crystalline, transparent pure-sine glass harmonic bloom (D4 -> A4 -> E5 -> airy A5)
   playResonance() {
     if (!this.enabled) return;
     const ctx = this.ensureContext();
@@ -76,28 +76,31 @@ export class SoundEngine {
 
     const filter = ctx.createBiquadFilter();
     filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(950, t);
+    filter.frequency.setValueAtTime(3200, t);
     filter.connect(ctx.destination);
 
     const voices = [
-      { freq: 261.63, peak: 0.028, dur: 1.45 }, // C4 warm core
-      { freq: 392.0, peak: 0.016, dur: 1.65 },  // G4 clean fifth
+      { freq: 293.66, peak: 0.016, delay: 0.0,   attack: 0.045, dur: 1.75 }, // D4 gentle anchor
+      { freq: 440.0,  peak: 0.020, delay: 0.04,  attack: 0.035, dur: 1.95 }, // A4 clear open fifth
+      { freq: 659.25, peak: 0.014, delay: 0.085, attack: 0.03,  dur: 2.1 },  // E5 luminous glass tone
+      { freq: 880.0,  peak: 0.006, delay: 0.13,  attack: 0.03,  dur: 1.8 },  // A5 whisper shimmer
     ];
 
-    voices.forEach(({ freq, peak, dur }) => {
+    voices.forEach(({ freq, peak, delay, attack, dur }) => {
+      const start = t + delay;
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, t);
+      osc.frequency.setValueAtTime(freq, start);
 
-      gain.gain.setValueAtTime(0.0001, t);
-      gain.gain.linearRampToValueAtTime(peak, t + 0.11);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.linearRampToValueAtTime(peak, start + attack);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
 
       osc.connect(gain);
       gain.connect(filter);
-      osc.start(t);
-      osc.stop(t + dur + 0.06);
+      osc.start(start);
+      osc.stop(start + dur + 0.06);
     });
   }
 }
