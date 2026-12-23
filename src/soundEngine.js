@@ -67,65 +67,61 @@ export class SoundEngine {
   // Button click audio intentionally muted
   playUIClick() {}
 
-  // Precision Optical Lock-In (high-tech interferometer phase-lock + subtle holographic beat)
+  // Precision Magnetic Hardware Latch (filtered micro-transient + tight metallic cavity resonance)
   playResonance() {
     if (!this.enabled) return;
     const ctx = this.ensureContext();
     if (!ctx) return;
     const t = ctx.currentTime;
 
-    // Clean bandpass shaper for surgical optical-instrument character
-    const bp = ctx.createBiquadFilter();
-    bp.type = 'bandpass';
-    bp.frequency.setValueAtTime(860, t);
-    bp.Q.setValueAtTime(1.1, t);
-    bp.connect(ctx.destination);
+    // 1. Ultra-clean 10ms filtered pneumatic/mechanical latch click (noise burst)
+    const bufLen = Math.floor(ctx.sampleRate * 0.014);
+    const noiseBuf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+    const data = noiseBuf.getChannelData(0);
+    for (let i = 0; i < bufLen; i++) {
+      const env = Math.pow(1 - i / bufLen, 2.2);
+      data[i] = (Math.random() * 2 - 1) * env;
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = noiseBuf;
 
-    // 1. Crisp two-step optical rangefinder phase-lock micro-pulses
-    const pulses = [
-      { delay: 0.0,   f0: 480, f1: 720, dur: 0.045, peak: 0.020 },
-      { delay: 0.062, f0: 720, f1: 960, dur: 0.075, peak: 0.022 },
-    ];
+    const clickFilter = ctx.createBiquadFilter();
+    clickFilter.type = 'bandpass';
+    clickFilter.frequency.setValueAtTime(1850, t);
+    clickFilter.Q.setValueAtTime(1.8, t);
 
-    pulses.forEach(({ delay, f0, f1, dur, peak }) => {
-      const start = t + delay;
+    const clickGain = ctx.createGain();
+    clickGain.gain.setValueAtTime(0.065, t);
+    clickGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.015);
+
+    noise.connect(clickFilter);
+    clickFilter.connect(clickGain);
+    clickGain.connect(ctx.destination);
+    noise.start(t);
+
+    // 2. Tight, dry damped metallic-magnetic body lock (0.26s clean decay)
+    const bodyFilter = ctx.createBiquadFilter();
+    bodyFilter.type = 'lowpass';
+    bodyFilter.frequency.setValueAtTime(1200, t);
+    bodyFilter.connect(ctx.destination);
+
+    [
+      { freq: 220, peak: 0.032, dur: 0.24 },
+      { freq: 587.33, peak: 0.010, dur: 0.16 },
+    ].forEach(({ freq, peak, dur }) => {
       const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
+      const g = ctx.createGain();
       osc.type = 'sine';
-      osc.frequency.setValueAtTime(f0, start);
-      osc.frequency.exponentialRampToValueAtTime(f1, start + dur);
+      osc.frequency.setValueAtTime(freq, t);
 
-      gain.gain.setValueAtTime(0.0001, start);
-      gain.gain.linearRampToValueAtTime(peak, start + 0.006);
-      gain.gain.exponentialRampToValueAtTime(0.0001, start + dur + 0.02);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(peak, t + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
 
-      osc.connect(gain);
-      gain.connect(bp);
-      osc.start(start);
-      osc.stop(start + dur + 0.03);
-    });
-
-    // 2. Subtle holographic interference tail (320Hz + 322.8Hz beating phase shimmer)
-    const lp = ctx.createBiquadFilter();
-    lp.type = 'lowpass';
-    lp.frequency.setValueAtTime(680, t);
-    lp.connect(ctx.destination);
-
-    [320.0, 322.8].forEach((freq) => {
-      const start = t + 0.055;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, start);
-
-      gain.gain.setValueAtTime(0.0001, start);
-      gain.gain.linearRampToValueAtTime(0.011, start + 0.04);
-      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.62);
-
-      osc.connect(gain);
-      gain.connect(lp);
-      osc.start(start);
-      osc.stop(start + 0.66);
+      osc.connect(g);
+      g.connect(bodyFilter);
+      osc.start(t);
+      osc.stop(t + dur + 0.02);
     });
   }
 }
