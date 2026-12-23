@@ -80,10 +80,10 @@ export class SoundEngine {
     filter.connect(ctx.destination);
 
     const voices = [
-      { freq: 293.66, peak: 0.016, delay: 0.0,   attack: 0.03,  hold: 0.42, release: 1.14 }, // D4 gentle anchor
-      { freq: 440.0,  peak: 0.020, delay: 0.034, attack: 0.025, hold: 0.46, release: 1.22 }, // A4 clear open fifth
-      { freq: 659.25, peak: 0.014, delay: 0.068, attack: 0.022, hold: 0.48, release: 1.26 }, // E5 luminous glass tone
-      { freq: 880.0,  peak: 0.006, delay: 0.10,  attack: 0.02,  hold: 0.36, release: 1.04 }, // A5 whisper shimmer
+      { freq: 293.66, peak: 0.016, delay: 0.0,   attack: 0.028, hold: 0.35, release: 0.96 }, // D4 gentle anchor
+      { freq: 440.0,  peak: 0.020, delay: 0.032, attack: 0.024, hold: 0.38, release: 1.00 }, // A4 clear open fifth
+      { freq: 659.25, peak: 0.014, delay: 0.064, attack: 0.02,  hold: 0.40, release: 1.04 }, // E5 luminous glass tone
+      { freq: 880.0,  peak: 0.006, delay: 0.094, attack: 0.018, hold: 0.30, release: 0.88 }, // A5 whisper shimmer
     ];
 
     voices.forEach(({ freq, peak, delay, attack, hold, release }) => {
