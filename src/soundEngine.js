@@ -67,6 +67,42 @@ export class SoundEngine {
   // Button click audio intentionally muted
   playUIClick() {}
 
-  // Calibration completion audio muted by design — only tactile drag detent remains
-  playResonance() {}
+  // Crystalline, transparent pure-sine glass harmonic bloom (D4 -> A4 -> E5 -> airy A5)
+  playResonance() {
+    if (!this.enabled) return;
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const t = ctx.currentTime;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(3200, t);
+    filter.connect(ctx.destination);
+
+    const voices = [
+      { freq: 293.66, peak: 0.016, delay: 0.0,   attack: 0.03,  hold: 0.42, release: 1.14 }, // D4 gentle anchor
+      { freq: 440.0,  peak: 0.020, delay: 0.034, attack: 0.025, hold: 0.46, release: 1.22 }, // A4 clear open fifth
+      { freq: 659.25, peak: 0.014, delay: 0.068, attack: 0.022, hold: 0.48, release: 1.26 }, // E5 luminous glass tone
+      { freq: 880.0,  peak: 0.006, delay: 0.10,  attack: 0.02,  hold: 0.36, release: 1.04 }, // A5 whisper shimmer
+    ];
+
+    voices.forEach(({ freq, peak, delay, attack, hold, release }) => {
+      const start = t + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, start);
+
+      // Crisp bloom -> brief natural sustain -> precise piano-damper lift-off
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.linearRampToValueAtTime(peak, start + attack);
+      gain.gain.exponentialRampToValueAtTime(peak * 0.42, start + hold);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + release);
+
+      osc.connect(gain);
+      gain.connect(filter);
+      osc.start(start);
+      osc.stop(start + release + 0.04);
+    });
+  }
 }
