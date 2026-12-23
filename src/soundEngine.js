@@ -80,27 +80,29 @@ export class SoundEngine {
     filter.connect(ctx.destination);
 
     const voices = [
-      { freq: 293.66, peak: 0.016, delay: 0.0,   attack: 0.045, dur: 1.75 }, // D4 gentle anchor
-      { freq: 440.0,  peak: 0.020, delay: 0.04,  attack: 0.035, dur: 1.95 }, // A4 clear open fifth
-      { freq: 659.25, peak: 0.014, delay: 0.085, attack: 0.03,  dur: 2.1 },  // E5 luminous glass tone
-      { freq: 880.0,  peak: 0.006, delay: 0.13,  attack: 0.03,  dur: 1.8 },  // A5 whisper shimmer
+      { freq: 293.66, peak: 0.016, delay: 0.0,   attack: 0.028, hold: 0.24, release: 0.62 }, // D4 gentle anchor
+      { freq: 440.0,  peak: 0.020, delay: 0.032, attack: 0.022, hold: 0.26, release: 0.70 }, // A4 clear open fifth
+      { freq: 659.25, peak: 0.014, delay: 0.064, attack: 0.02,  hold: 0.28, release: 0.76 }, // E5 luminous glass tone
+      { freq: 880.0,  peak: 0.006, delay: 0.094, attack: 0.018, hold: 0.20, release: 0.58 }, // A5 whisper shimmer
     ];
 
-    voices.forEach(({ freq, peak, delay, attack, dur }) => {
+    voices.forEach(({ freq, peak, delay, attack, hold, release }) => {
       const start = t + delay;
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = 'sine';
       osc.frequency.setValueAtTime(freq, start);
 
+      // Crisp bloom -> brief natural sustain -> precise piano-damper lift-off
       gain.gain.setValueAtTime(0.0001, start);
       gain.gain.linearRampToValueAtTime(peak, start + attack);
-      gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+      gain.gain.exponentialRampToValueAtTime(peak * 0.42, start + hold);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + release);
 
       osc.connect(gain);
       gain.connect(filter);
       osc.start(start);
-      osc.stop(start + dur + 0.06);
+      osc.stop(start + release + 0.04);
     });
   }
 }
