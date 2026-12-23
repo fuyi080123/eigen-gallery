@@ -67,59 +67,6 @@ export class SoundEngine {
   // Button click audio intentionally muted
   playUIClick() {}
 
-  // Dense, zero-tolerance neodymium/titanium magnetic snap ("pa-da", < 40ms, bone-dry)
-  playResonance() {
-    if (!this.enabled) return;
-    const ctx = this.ensureContext();
-    if (!ctx) return;
-    const t = ctx.currentTime;
-
-    const triggerMicroSnap = (offset, bodyF0, bodyF1, edgeFreq, bodyGain, edgeGain) => {
-      const start = t + offset;
-
-      // Dense solid-mass impact impulse (8-12ms, zero tonal tail)
-      const osc = ctx.createOscillator();
-      const gBody = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(bodyF0, start);
-      osc.frequency.exponentialRampToValueAtTime(bodyF1, start + 0.011);
-
-      gBody.gain.setValueAtTime(0.0001, start);
-      gBody.gain.linearRampToValueAtTime(bodyGain, start + 0.0012);
-      gBody.gain.exponentialRampToValueAtTime(0.0001, start + 0.014);
-
-      osc.connect(gBody);
-      gBody.connect(ctx.destination);
-      osc.start(start);
-      osc.stop(start + 0.018);
-
-      // Razor-tight metallic/ceramic zero-tolerance contact click (5ms filtered impulse)
-      const bufLen = Math.floor(ctx.sampleRate * 0.006);
-      const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
-      const data = buf.getChannelData(0);
-      for (let i = 0; i < bufLen; i++) {
-        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufLen, 3.0);
-      }
-      const src = ctx.createBufferSource();
-      src.buffer = buf;
-
-      const bp = ctx.createBiquadFilter();
-      bp.type = 'bandpass';
-      bp.frequency.setValueAtTime(edgeFreq, start);
-      bp.Q.setValueAtTime(2.6, start);
-
-      const gEdge = ctx.createGain();
-      gEdge.gain.setValueAtTime(edgeGain, start);
-      gEdge.gain.exponentialRampToValueAtTime(0.0001, start + 0.0065);
-
-      src.connect(bp);
-      bp.connect(gEdge);
-      gEdge.connect(ctx.destination);
-      src.start(start);
-    };
-
-    // Double-contact zero-tolerance magnetic latch: "pa" (0ms) -> "da" (16ms)
-    triggerMicroSnap(0.0,   190, 68,  3200, 0.055, 0.055);
-    triggerMicroSnap(0.016, 280, 95,  2550, 0.075, 0.075);
-  }
+  // Calibration completion audio muted by design — only tactile drag detent remains
+  playResonance() {}
 }
