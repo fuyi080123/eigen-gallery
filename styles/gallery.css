@@ -222,6 +222,49 @@ main {
 
 .hud-sep { opacity: 0.35; }
 
+.audio-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border: 1px solid var(--line-light);
+  background: transparent;
+  color: inherit;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.hud-header.is-dark .audio-btn {
+  border-color: var(--line-dark);
+}
+
+.audio-btn:hover,
+.audio-btn.is-on {
+  border-color: var(--klein);
+  color: var(--klein);
+}
+
+.hud-header.is-dark .audio-btn.is-on {
+  border-color: var(--klein-bright);
+  color: var(--klein-bright);
+}
+
+.audio-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.35;
+  transition: opacity 0.25s ease, box-shadow 0.25s ease;
+}
+
+.audio-btn.is-on .audio-dot {
+  opacity: 1;
+  box-shadow: 0 0 8px currentColor;
+}
+
 .menu-btn {
   display: inline-flex;
   align-items: center;
@@ -763,7 +806,7 @@ main {
    ========================================================================== */
 .gallery-runway {
   position: relative;
-  height: 440vh;
+  height: 640vh;
 }
 
 .gallery-sticky {
@@ -1135,10 +1178,55 @@ main {
   transition: all 0.2s ease;
 }
 
-.plate-presets button:hover {
+.plate-presets button:hover,
+.plate-presets button.btn-inline-klein {
   border-color: var(--klein);
   background: var(--klein);
   color: #ffffff;
+}
+
+.plate-presets button.btn-inline-klein:hover {
+  background: #00237d;
+}
+
+.compose-order-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid var(--line-light);
+  background: rgba(243, 244, 246, 0.72);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+}
+
+.order-formula {
+  color: var(--klein);
+  font-weight: 500;
+  font-size: 13px;
+}
+
+.lattice-slider-box {
+  padding: 12px 14px;
+  border: 1px solid var(--line-light);
+  background: rgba(243, 244, 246, 0.72);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lattice-slider-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--ink-muted);
+}
+
+.lattice-slider-box input[type="range"] {
+  width: 100%;
+  accent-color: var(--klein);
+  cursor: pointer;
 }
 
 .plate-canvas-wrap {
@@ -1379,6 +1467,197 @@ main {
   accent-color: var(--klein);
 }
 
+/* Dedicated Image Matrix Projection Window Bar (Transform Lab Only) */
+.image-proj-bar {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-light);
+  background: rgba(243, 244, 246, 0.75);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+}
+
+.img-toggle-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  color: var(--ink);
+}
+
+.img-toggle-label input {
+  accent-color: var(--klein);
+}
+
+.btn-upload-img {
+  padding: 5px 10px;
+  border: 1px solid var(--klein);
+  color: var(--klein);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-upload-img:hover {
+  background: var(--klein);
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   VOL. 02 · FOURIER EPICYCLES PAVILION (DARK CONTRAST BAND)
+   ========================================================================== */
+.fourier-pavilion {
+  position: relative;
+  background: var(--bg-dark);
+  color: var(--ink-light);
+  padding: clamp(80px, 11vh, 130px) clamp(24px, 4vw, 64px);
+  border-top: 1px solid var(--line-dark);
+}
+
+.fourier-inner {
+  max-width: 1340px;
+  margin: 0 auto;
+}
+
+.fourier-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 32px;
+  margin-bottom: 40px;
+  flex-wrap: wrap;
+}
+
+.fourier-title {
+  margin: 0;
+  font-size: clamp(2.4rem, 4.8vw, 4.2rem);
+  font-weight: 400;
+  line-height: 1.06;
+}
+
+.fourier-title em {
+  color: var(--klein-bright);
+  font-style: italic;
+}
+
+.fourier-sub {
+  max-width: 460px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--ink-light-muted);
+}
+
+.fourier-grid {
+  display: grid;
+  grid-template-columns: 0.78fr 1.52fr;
+  gap: 24px;
+  align-items: stretch;
+}
+
+.fourier-deck {
+  background: var(--bg-dark-elevated);
+  border: 1px solid var(--line-dark);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.fourier-deck .deck-label {
+  color: var(--ink-light-muted);
+}
+
+.fourier-slider-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 12px;
+}
+
+.fourier-slider-row input[type="range"] {
+  flex: 1;
+  accent-color: var(--klein-bright);
+  cursor: pointer;
+}
+
+.klein-bright-text {
+  color: var(--klein-bright);
+}
+
+.fourier-presets {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.fourier-presets button {
+  padding: 10px 8px;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  border: 1px solid var(--line-dark);
+  background: transparent;
+  color: var(--ink-light);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.fourier-presets button:hover {
+  border-color: var(--klein-bright);
+  background: var(--klein);
+  color: #ffffff;
+}
+
+.fourier-hint {
+  padding-top: 16px;
+  border-top: 1px solid var(--line-dark);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--klein-bright);
+}
+
+.fourier-hint p {
+  margin: 8px 0 0;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  letter-spacing: 0;
+  line-height: 1.7;
+  color: var(--ink-light-muted);
+}
+
+.fourier-stage {
+  position: relative;
+  min-height: 520px;
+  background: #06090f;
+  border: 1px solid var(--line-dark);
+  overflow: hidden;
+}
+
+.fourier-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.fourier-badge {
+  position: absolute;
+  right: 16px;
+  bottom: 14px;
+  padding: 5px 10px;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--ink-light-muted);
+  background: rgba(9, 12, 18, 0.86);
+  border: 1px solid var(--line-dark);
+  pointer-events: none;
+}
+
 .deck-telemetry {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1498,6 +1777,7 @@ main {
 @media (max-width: 1024px) {
   .manifesto-spread,
   .sandbox-grid,
+  .fourier-grid,
   .curtain-grid {
     grid-template-columns: 1fr;
   }

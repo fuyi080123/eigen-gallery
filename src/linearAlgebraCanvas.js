@@ -67,12 +67,62 @@ export function analyzeMatrix(a, b, c, d) {
   return { det, trace, rank, disc, l1, l2, eigenVectors, eigenSummary };
 }
 
+// Procedural minimalist Bauhaus Klein-Blue architectural plate for Transform Lab Image Projection
+function createDefaultBauhausArtwork() {
+  const off = document.createElement('canvas');
+  off.width = 512;
+  off.height = 512;
+  const c = off.getContext('2d');
+
+  // Alabaster paper base
+  c.fillStyle = '#F3F4F6';
+  c.fillRect(0, 0, 512, 512);
+
+  // Subtle architectural frame
+  c.strokeStyle = '#0B0E15';
+  c.lineWidth = 10;
+  c.strokeRect(18, 18, 476, 476);
+
+  // Monumental Klein Blue geometric monolith
+  c.fillStyle = '#002FA7';
+  c.fillRect(54, 54, 210, 404);
+
+  // Obsidian semicircle
+  c.fillStyle = '#0B0E15';
+  c.beginPath();
+  c.arc(264, 256, 150, -Math.PI / 2, Math.PI / 2);
+  c.closePath();
+  c.fill();
+
+  // Crisp crimson orientation marker (top-right corner — makes flips instantly obvious!)
+  c.fillStyle = '#C42847';
+  c.beginPath();
+  c.arc(412, 102, 34, 0, Math.PI * 2);
+  c.fill();
+
+  // Asymmetric "F" / architectural index mark (immediately reveals mirror reflections!)
+  c.fillStyle = '#F3F4F6';
+  c.fillRect(96, 118, 110, 26);
+  c.fillRect(96, 118, 28, 220);
+  c.fillRect(96, 216, 84, 24);
+
+  // Fine white precision rings
+  c.strokeStyle = 'rgba(255,255,255,0.65)';
+  c.lineWidth = 3;
+  c.beginPath();
+  c.arc(264, 256, 190, 0, Math.PI * 2);
+  c.stroke();
+
+  return off;
+}
+
 export class LinearAlgebraCanvas {
   constructor(canvas, options = {}) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
     this.mode = options.mode || 'sandbox';
     this.onChange = options.onChange || (() => {});
+    this.onSnap = options.onSnap || (() => {});
 
     // Matrix A = [[a, b], [c, d]] where col 1 = (a, c) = î, col 2 = (b, d) = ĵ
     const init = options.initialMatrix || [1, 0, 0, 1];
@@ -80,10 +130,14 @@ export class LinearAlgebraCanvas {
     this.current = [...init];
     this.t = options.t ?? 1;
 
-    this.showArea = options.showArea ?? (this.mode === 'determinant' || this.mode === 'sandbox');
+    this.showArea = options.showArea ?? (this.mode === 'determinant' || this.mode === 'sandbox' || this.mode === 'compose');
     this.showCircle = options.showCircle ?? (this.mode === 'sandbox');
     this.showEigen = options.showEigen ?? (this.mode === 'eigen' || this.mode === 'sandbox');
     this.showTestVec = options.showTestVec ?? (this.mode === 'matrix' || this.mode === 'eigen');
+    this.showImage = options.showImage ?? false;
+    this.imageSource = null;
+    this.ghostMatrix = options.ghostMatrix || null;
+    this.lastSnapKey = '';
 
     this.dragging = null; // 'i' | 'j' | null
     this.hovering = null;
@@ -131,6 +185,25 @@ export class LinearAlgebraCanvas {
 
   triggerResonance() {
     this.resonance = 1.0;
+    this.dirty = true;
+  }
+
+  setImageEnabled(enabled) {
+    this.showImage = enabled;
+    if (enabled && !this.imageSource) {
+      this.imageSource = createDefaultBauhausArtwork();
+    }
+    this.dirty = true;
+  }
+
+  setCustomImage(imgEl) {
+    this.imageSource = imgEl;
+    this.showImage = true;
+    this.dirty = true;
+  }
+
+  setGhostMatrix(mat) {
+    this.ghostMatrix = mat;
     this.dirty = true;
   }
 
@@ -201,10 +274,14 @@ export class LinearAlgebraCanvas {
       wx = Math.max(-3.2, Math.min(3.2, wx));
       wy = Math.max(-3.2, Math.min(3.2, wy));
 
-      // Magnetic detent to 0.5 grid increments
+      // Magnetic detent to 0.5 grid increments + acoustic tick on snap
+      let snapped = false;
       const snap = (v) => {
         const nearest = Math.round(v * 2) / 2;
-        if (e.shiftKey || Math.abs(v - nearest) < 0.09) return nearest;
+        if (e.shiftKey || Math.abs(v - nearest) < 0.09) {
+          snapped = true;
+          return nearest;
+        }
         return Math.round(v * 20) / 20;
       };
       wx = snap(wx);
@@ -221,7 +298,16 @@ export class LinearAlgebraCanvas {
             const proj = (wx * ox + wy * oy) / (oLen * oLen);
             wx = Math.round(ox * proj * 20) / 20;
             wy = Math.round(oy * proj * 20) / 20;
+            snapped = true;
           }
+        }
+      }
+
+      if (snapped) {
+        const key = `${this.dragging}:${wx.toFixed(2)},${wy.toFixed(2)}`;
+        if (key !== this.lastSnapKey) {
+          this.lastSnapKey = key;
+          this.onSnap();
         }
       }
 
@@ -342,6 +428,41 @@ export class LinearAlgebraCanvas {
       ctx.lineTo(sx2, sy2);
     }
     ctx.stroke();
+
+    // 2.5 Dedicated Image Matrix Projection (Transform Lab only — maps artwork onto unit square [0,1]^2)
+    if (this.showImage && this.imageSource) {
+      const [ox, oy] = this.toScreen(0, 0);
+      const s = this.scale;
+      ctx.save();
+      ctx.globalAlpha = 0.92;
+      // Map local image rect [0..1, 0..1] (with image top at y=1, bottom at y=0) through matrix A
+      ctx.transform(a * s, -c * s, -b * s, d * s, ox + b * s, oy - d * s);
+      ctx.drawImage(this.imageSource, 0, 0, 1, 1);
+      ctx.restore();
+    }
+
+    // 2.8 Ghost Parallelogram Comparison (PLATE 05 AB != BA)
+    if (this.ghostMatrix) {
+      const [ga, gb, gc, gd] = this.ghostMatrix;
+      const [gox, goy] = this.toScreen(0, 0);
+      const [gix, giy] = this.toScreen(ga, gc);
+      const [gijx, gijy] = this.toScreen(ga + gb, gc + gd);
+      const [gjx, gjy] = this.toScreen(gb, gd);
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(gox, goy);
+      ctx.lineTo(gix, giy);
+      ctx.lineTo(gijx, gijy);
+      ctx.lineTo(gjx, gjy);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(196, 40, 71, 0.08)';
+      ctx.strokeStyle = 'rgba(196, 40, 71, 0.55)';
+      ctx.setLineDash([6, 4]);
+      ctx.lineWidth = 1.5;
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
 
     // 3. Determinant Parallelogram (Unit Square Image)
     if (this.showArea) {

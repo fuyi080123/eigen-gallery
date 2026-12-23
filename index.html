@@ -45,6 +45,10 @@
         <span class="hud-sep">|</span>
         <span id="hud-progress">00%</span>
       </div>
+      <button id="audio-toggle" class="audio-btn mono" type="button" aria-pressed="false" title="Toggle Precision Acoustic Feedback">
+        <span class="audio-dot"></span>
+        <span id="audio-label">AUDIO: OFF</span>
+      </button>
       <button id="menu-toggle" class="menu-btn mono" type="button" aria-expanded="false">
         <span>INDEX</span>
         <span class="menu-bars"><i></i><i></i></span>
@@ -63,6 +67,7 @@
           <li><button type="button" data-scroll-to="#manifesto"><span class="mono">02</span><span class="serif">Manifesto · 几何宣言</span></button></li>
           <li><button type="button" data-scroll-to="#gallery-runway"><span class="mono">03</span><span class="serif">Exhibition → 横向展厅</span></button></li>
           <li><button type="button" data-scroll-to="#sandbox"><span class="mono">04</span><span class="serif">Transform Lab · 自由实验室</span></button></li>
+          <li><button type="button" data-scroll-to="#fourier"><span class="mono">05</span><span class="serif">Vol. 02 · 傅里叶圆周之舞</span></button></li>
         </ul>
       </div>
       <div class="curtain-col-right mono">
@@ -229,8 +234,10 @@
               <i class="pip" data-pip="2"></i>
               <i class="pip" data-pip="3"></i>
               <i class="pip" data-pip="4"></i>
+              <i class="pip" data-pip="5"></i>
+              <i class="pip" data-pip="6"></i>
             </div>
-            <span id="gallery-plate-indicator">PLATE 01 / 04</span>
+            <span id="gallery-plate-indicator">PLATE 01 / 06</span>
           </div>
         </div>
 
@@ -470,6 +477,106 @@
               <div class="canvas-caption mono">DASHED RAYS = INVARIANT EIGEN-AXES</div>
             </div>
           </article>
+
+          <!-- PLATE 05: MATRIX COMPOSITION (AB != BA) -->
+          <article class="plate" data-plate="05" id="plate-el-5">
+            <div class="plate-editorial">
+              <div>
+                <div class="plate-meta mono">
+                  <span class="plate-num">PLATE 05</span>
+                  <span>COMPOSITION · AB ≠ BA</span>
+                </div>
+                <h2 class="plate-title serif">
+                  非交换舞步<br /><em>Order Matters</em>
+                </h2>
+              </div>
+
+              <div class="calibration-card" id="calib-card-5">
+                <div class="calib-head mono">
+                  <span class="calib-tag">CALIBRATION 05</span>
+                  <span class="calib-state" data-calib-state>AWAITING</span>
+                </div>
+                <p class="calib-prompt">
+                  点击下方 <strong>SWAP ORDER</strong> 交换「旋转 90°」与「水平剪切」的先后顺序，对比克莱因蓝实影与红色虚线幽灵的最终分歧。
+                </p>
+                <div class="calib-epiphany" data-calib-epiphany>
+                  <span class="mono klein-text">EPIPHANY · 矩阵乘法不交换</span>
+                  <p>先转后切 vs 先切后转，落点截然不同——这就是 AB ≠ BA 的几何真相，无需死记法则。</p>
+                </div>
+              </div>
+
+              <div class="compose-order-bar mono">
+                <span class="order-chip active" id="compose-seq-label">ORDER: ROTATE 90° → SHEAR X</span>
+                <span class="order-formula" id="compose-formula">S · R</span>
+              </div>
+
+              <details class="def-drawer">
+                <summary class="mono"><span>DEF. 数学注脚</span><i>+</i></summary>
+                <p>矩阵乘积 BA 代表“先施加变换 A，再施加变换 B”的复合几何动作。从右向左读，先后顺序一旦互换，空间命运往往完全不同。</p>
+              </details>
+
+              <div class="plate-presets mono">
+                <button type="button" id="btn-compose-swap" class="btn-inline-klein">⇄ SWAP ORDER</button>
+                <button type="button" id="btn-compose-play">▶ PLAY TWO-STEP</button>
+              </div>
+            </div>
+            <div class="plate-canvas-wrap">
+              <canvas class="la-canvas" id="canvas-plate-5" data-mode="compose"></canvas>
+              <div class="canvas-caption mono">BLUE = ACTIVE ORDER · RED DASHED = REVERSE ORDER</div>
+            </div>
+          </article>
+
+          <!-- PLATE 06: 3D LATTICE COLLAPSE (R^3 -> R^3 WebGL) -->
+          <article class="plate" data-plate="06" id="plate-el-6">
+            <div class="plate-editorial">
+              <div>
+                <div class="plate-meta mono">
+                  <span class="plate-num">PLATE 06</span>
+                  <span>3D RANK COLLAPSE · ℝ³</span>
+                </div>
+                <h2 class="plate-title serif">
+                  三维降维打击<br /><em>3D Volume Collapse</em>
+                </h2>
+              </div>
+
+              <div class="calibration-card" id="calib-card-6">
+                <div class="calib-head mono">
+                  <span class="calib-tag">CALIBRATION 06</span>
+                  <span class="calib-state" data-calib-state>AWAITING</span>
+                </div>
+                <p class="calib-prompt">
+                  拖动下方滑块将三维晶格立方体<strong>压扁成一片平面（Rank 2）或一条直线（Rank 1）</strong>，右侧画布可自由拖拽旋转视角。
+                </p>
+                <div class="calib-epiphany" data-calib-epiphany>
+                  <span class="mono klein-text">EPIPHANY · 体积归零</span>
+                  <p>三维行列式就是体积缩放倍数。当秩从 3 跌落到 2 或 1，整个三维宇宙被压成了零体积的薄片。</p>
+                </div>
+              </div>
+
+              <div class="lattice-slider-box mono">
+                <div class="lattice-slider-head">
+                  <span>DIMENSIONAL COLLAPSE</span>
+                  <span id="lattice-rank-val" class="klein-text">RANK 3 · VOLUME 1.00</span>
+                </div>
+                <input id="lattice-collapse-slider" type="range" min="0" max="2" step="0.01" value="0" />
+              </div>
+
+              <details class="def-drawer">
+                <summary class="mono"><span>DEF. 数学注脚</span><i>+</i></summary>
+                <p>3×3 矩阵的秩（Rank）决定了变换后三维空间的存活维度：Rank 3 保持体积，Rank 2 压成平面，Rank 1 坍缩成直线。</p>
+              </details>
+
+              <div class="plate-presets mono">
+                <button type="button" data-lattice-preset="0">RANK 3 (CUBE)</button>
+                <button type="button" data-lattice-preset="1">RANK 2 (PLANE)</button>
+                <button type="button" data-lattice-preset="2">RANK 1 (LINE)</button>
+              </div>
+            </div>
+            <div class="plate-canvas-wrap">
+              <canvas class="la-canvas" id="canvas-plate-6"></canvas>
+              <div class="canvas-caption mono">WEBGL ℝ³ · DRAG TO ORBIT 3D LATTICE</div>
+            </div>
+          </article>
         </div>
 
         <!-- Horizontal Museum Rail Progress -->
@@ -478,8 +585,10 @@
           <div class="rail-labels mono">
             <span>01 BASIS</span>
             <span>02 MATRIX</span>
-            <span>03 DETERMINANT</span>
-            <span>04 EIGENVECTORS</span>
+            <span>03 DET</span>
+            <span>04 EIGEN</span>
+            <span>05 AB≠BA</span>
+            <span>06 3D RANK</span>
           </div>
         </div>
       </div>
@@ -554,11 +663,19 @@
             </div>
 
             <div class="deck-section">
-              <div class="deck-label mono">DISPLAY LAYERS</div>
+              <div class="deck-label mono">DISPLAY LAYERS &amp; IMAGE PROJECTION</div>
               <div class="toggle-row mono">
                 <label><input id="toggle-circle" type="checkbox" checked /> Unit Circle</label>
                 <label><input id="toggle-eigen" type="checkbox" checked /> Eigen-Axes</label>
                 <label><input id="toggle-area" type="checkbox" checked /> Det Area</label>
+              </div>
+              <div class="image-proj-bar mono">
+                <label class="img-toggle-label">
+                  <input id="toggle-image" type="checkbox" />
+                  <span>IMAGE MATRIX WINDOW</span>
+                </label>
+                <label class="btn-upload-img" for="lab-image-upload">UPLOAD PHOTO</label>
+                <input id="lab-image-upload" type="file" accept="image/*" hidden />
               </div>
             </div>
 
@@ -569,6 +686,65 @@
               <div><span>λ₁, λ₂</span><strong id="lab-eig">1.30 ± 0.41i</strong></div>
             </div>
           </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VOL. 02 · FOURIER EPICYCLES PAVILION (DARK CONTRAST BAND)
+         ========================================================= -->
+    <section id="fourier" class="fourier-pavilion">
+      <div class="fourier-inner">
+        <div class="fourier-header">
+          <div>
+            <span class="mono label-klein-bright">VOL. 02 · NOW EXHIBITING / FOURIER HARMONICS</span>
+            <h2 class="fourier-title serif">
+              圆周之舞 · <em>Fourier Epicycles</em>
+            </h2>
+          </div>
+          <p class="fourier-sub">
+            任何封闭曲线——哪怕是你随手画下的签名——本质上都是无数个匀速圆周运动的叠加。<strong>直接在右侧黑色画布上画一笔</strong>，松手见证精密圆轮如何重构你的笔迹。
+          </p>
+        </div>
+
+        <div class="fourier-grid">
+          <aside class="fourier-deck">
+            <div class="deck-section">
+              <div class="deck-label mono">HARMONIC CIRCLES (N)</div>
+              <div class="fourier-slider-row mono">
+                <input id="fourier-n" type="range" min="1" max="120" step="1" value="42" />
+                <strong id="fourier-n-val" class="klein-bright-text">N = 42</strong>
+              </div>
+            </div>
+
+            <div class="deck-section">
+              <div class="deck-label mono">ROTATION VELOCITY</div>
+              <div class="fourier-slider-row mono">
+                <input id="fourier-speed" type="range" min="0.2" max="2.5" step="0.1" value="1.0" />
+                <strong id="fourier-speed-val">1.0×</strong>
+              </div>
+            </div>
+
+            <div class="deck-section">
+              <div class="deck-label mono">CURATED CURVES</div>
+              <div class="fourier-presets mono">
+                <button type="button" data-fourier-preset="trefoil">TREFOIL KNOT</button>
+                <button type="button" data-fourier-preset="star">PENTAGRAM</button>
+                <button type="button" data-fourier-preset="infinity">LEMNISCATE ∞</button>
+                <button type="button" data-fourier-preset="monogram">EIGEN "E"</button>
+              </div>
+            </div>
+
+            <div class="fourier-hint mono">
+              <span>FREEHAND MODE ACTIVE</span>
+              <p>在右侧画布按住鼠标左键（或手指）自由画任意一笔，松开瞬间实时计算离散傅里叶变换（DFT）。</p>
+            </div>
+          </aside>
+
+          <div class="fourier-stage">
+            <canvas id="fourier-canvas" class="fourier-canvas"></canvas>
+            <div class="fourier-badge mono">DRAW ANY CURVE HERE · REAL-TIME DFT</div>
+          </div>
         </div>
       </div>
     </section>
@@ -595,14 +771,14 @@
             <strong>LINEAR ALGEBRA</strong>
             <em>NOW EXHIBITING</em>
           </div>
-          <div class="vol-item">
+          <div class="vol-item active">
             <span>VOL. 02</span>
-            <strong>CALCULUS &amp; FLOW</strong>
-            <em>UPCOMING</em>
+            <strong>FOURIER HARMONICS</strong>
+            <em>NOW EXHIBITING</em>
           </div>
           <div class="vol-item">
             <span>VOL. 03</span>
-            <strong>FOURIER HARMONICS</strong>
+            <strong>CALCULUS &amp; FLOW</strong>
             <em>UPCOMING</em>
           </div>
           <div class="vol-item">

@@ -2,6 +2,9 @@ import { DampedScrollEngine } from './scrollEngine.js';
 import { ContourField } from './contourField.js';
 import { HologramHero } from './hologramHero.js';
 import { LinearAlgebraCanvas } from './linearAlgebraCanvas.js';
+import { SoundEngine } from './soundEngine.js';
+import { Lattice3DCanvas } from './lattice3D.js';
+import { FourierCanvas } from './fourierCanvas.js';
 
 // =========================================================================
 // 1. Opening Museum Curtain Preloader
@@ -43,6 +46,17 @@ runPreloader();
 const scrollEngine = new DampedScrollEngine({ lambda: 6.8, wheelMultiplier: 1.05 });
 const contourField = new ContourField(document.getElementById('contour-canvas'));
 const hologramHero = new HologramHero(document.getElementById('hologram-canvas'));
+const soundEngine = new SoundEngine();
+
+// Audio Toggle Pill
+const audioBtn = document.getElementById('audio-toggle');
+const audioLabel = document.getElementById('audio-label');
+audioBtn?.addEventListener('click', () => {
+  const on = soundEngine.toggle();
+  audioBtn.classList.toggle('is-on', on);
+  audioBtn.setAttribute('aria-pressed', String(on));
+  if (audioLabel) audioLabel.textContent = on ? 'AUDIO: ON' : 'AUDIO: OFF';
+});
 
 // Hero cursor telemetry
 const heroCoordEl = document.getElementById('hero-cursor-coord');
@@ -102,7 +116,8 @@ function markCalibrated(id, canvasInst) {
   }
   plateEl?.classList.add('is-calibrated');
   pip?.classList.add('is-lit');
-  canvasInst?.triggerResonance();
+  canvasInst?.triggerResonance?.();
+  soundEngine.playResonance();
 }
 
 // Plate 01: Basis & Span — Calibrate: Collapse 2D space into 1D line
@@ -110,6 +125,7 @@ let plate1;
 plate1 = new LinearAlgebraCanvas(document.getElementById('canvas-plate-1'), {
   mode: 'basis',
   initialMatrix: [1.2, 0.4, 0.2, 1.1],
+  onSnap: () => soundEngine.playDetent(),
   onChange: ({ a, b, c, d, analysis }) => {
     const wrap = document.getElementById('telemetry-plate-1');
     if (!wrap) return;
@@ -131,6 +147,7 @@ let plate2;
 plate2 = new LinearAlgebraCanvas(document.getElementById('canvas-plate-2'), {
   mode: 'matrix',
   initialMatrix: [1.0, 0.8, 0.0, 1.0],
+  onSnap: () => soundEngine.playDetent(),
   targets: [
     { x: 0, y: 1, color: '#002FA7' },
     { x: -1, y: 0, color: '#C42847' },
@@ -156,6 +173,7 @@ plate3 = new LinearAlgebraCanvas(document.getElementById('canvas-plate-3'), {
   mode: 'determinant',
   initialMatrix: [1.5, 0.3, 0.0, 1.0],
   showArea: true,
+  onSnap: () => soundEngine.playDetent(),
   onChange: ({ analysis }) => {
     const wrap = document.getElementById('telemetry-plate-3');
     if (!wrap) return;
@@ -186,6 +204,7 @@ plate4 = new LinearAlgebraCanvas(document.getElementById('canvas-plate-4'), {
   mode: 'eigen',
   initialMatrix: [1.8, 0.4, 0.2, 0.7],
   showEigen: true,
+  onSnap: () => soundEngine.playDetent(),
   onChange: ({ analysis }) => {
     const wrap = document.getElementById('telemetry-plate-4');
     if (!wrap) return;
@@ -215,6 +234,84 @@ plate4 = new LinearAlgebraCanvas(document.getElementById('canvas-plate-4'), {
 });
 canvases.push(plate4);
 
+// Plate 05: Matrix Composition (AB != BA)
+// R = Rotate 90° CCW [[0, -1], [1, 0]], S = Shear X [[1, 1], [0, 1]]
+// S * R = [[1, -1], [1, 0]]   vs   R * S = [[0, -1], [1, 1]]
+const MAT_R = [0, -1, 1, 0];
+const MAT_S = [1, 1, 0, 1];
+const MAT_SR = [1, -1, 1, 0];
+const MAT_RS = [0, -1, 1, 1];
+let composeOrderSR = true;
+let composeTimer = null;
+
+const plate5 = new LinearAlgebraCanvas(document.getElementById('canvas-plate-5'), {
+  mode: 'compose',
+  initialMatrix: MAT_SR,
+  ghostMatrix: MAT_RS,
+  showArea: true,
+  onSnap: () => soundEngine.playDetent(),
+});
+canvases.push(plate5);
+
+function playComposeTwoStep() {
+  if (composeTimer) clearTimeout(composeTimer);
+  const first = composeOrderSR ? MAT_R : MAT_S;
+  const finalM = composeOrderSR ? MAT_SR : MAT_RS;
+  const reverseM = composeOrderSR ? MAT_RS : MAT_SR;
+  plate5.setGhostMatrix(reverseM);
+  plate5.setMatrix(1, 0, 0, 1, true);
+  composeTimer = setTimeout(() => {
+    plate5.setMatrix(...first);
+    composeTimer = setTimeout(() => {
+      plate5.setMatrix(...finalM);
+    }, 680);
+  }, 100);
+}
+
+document.getElementById('btn-compose-swap')?.addEventListener('click', () => {
+  composeOrderSR = !composeOrderSR;
+  soundEngine.playUIClick(composeOrderSR ? 620 : 480);
+  const seqEl = document.getElementById('compose-seq-label');
+  const formEl = document.getElementById('compose-formula');
+  if (seqEl) seqEl.textContent = composeOrderSR ? 'ORDER: ROTATE 90° → SHEAR X' : 'ORDER: SHEAR X → ROTATE 90°';
+  if (formEl) formEl.textContent = composeOrderSR ? 'S · R' : 'R · S';
+  playComposeTwoStep();
+  markCalibrated(5, plate5);
+});
+
+document.getElementById('btn-compose-play')?.addEventListener('click', () => {
+  soundEngine.playUIClick(560);
+  playComposeTwoStep();
+});
+
+// Plate 06: 3D Lattice Collapse (WebGL R^3 -> R^3)
+const latticeRankEl = document.getElementById('lattice-rank-val');
+const latticeSlider = document.getElementById('lattice-collapse-slider');
+const lattice3D = new Lattice3DCanvas(document.getElementById('canvas-plate-6'), {
+  onChange: ({ det, rank, collapse }) => {
+    if (latticeRankEl) {
+      latticeRankEl.textContent = `RANK ${rank} · VOLUME ${Math.abs(det).toFixed(2)}`;
+      latticeRankEl.className = rank < 3 ? 'crimson-text' : 'klein-text';
+    }
+    if (collapse >= 0.9) {
+      markCalibrated(6, null);
+    }
+  },
+});
+
+latticeSlider?.addEventListener('input', () => {
+  lattice3D.setCollapse(parseFloat(latticeSlider.value));
+});
+
+document.querySelectorAll('[data-lattice-preset]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const val = parseFloat(btn.getAttribute('data-lattice-preset'));
+    soundEngine.playUIClick(520 + val * 80);
+    if (latticeSlider) latticeSlider.value = String(val);
+    lattice3D.setCollapse(val);
+  });
+});
+
 // Plate preset buttons
 const platePresets = {
   '1:standard': [plate1, [1, 0, 0, 1]],
@@ -234,7 +331,10 @@ const platePresets = {
 document.querySelectorAll('[data-plate-preset]').forEach((btn) => {
   btn.addEventListener('click', () => {
     const entry = platePresets[btn.getAttribute('data-plate-preset')];
-    if (entry) entry[0].setMatrix(...entry[1]);
+    if (entry) {
+      soundEngine.playUIClick(580);
+      entry[0].setMatrix(...entry[1]);
+    }
   });
 });
 
@@ -260,6 +360,7 @@ const sandboxCanvas = new LinearAlgebraCanvas(document.getElementById('sandbox-c
   showArea: true,
   showCircle: true,
   showEigen: true,
+  onSnap: () => soundEngine.playDetent(),
   onChange: ({ a, b, c, d, analysis }) => {
     if (document.activeElement !== matInputs.a) matInputs.a.value = a.toFixed(2);
     if (document.activeElement !== matInputs.b) matInputs.b.value = b.toFixed(2);
@@ -336,6 +437,56 @@ document.getElementById('toggle-area')?.addEventListener('change', (e) => {
   sandboxCanvas.markDirty();
 });
 
+// Dedicated Image Matrix Projection Window (Transform Lab Only)
+const imgToggle = document.getElementById('toggle-image');
+imgToggle?.addEventListener('change', (e) => {
+  soundEngine.playUIClick(e.target.checked ? 680 : 440);
+  sandboxCanvas.setImageEnabled(e.target.checked);
+});
+
+document.getElementById('lab-image-upload')?.addEventListener('change', (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const img = new Image();
+  const url = URL.createObjectURL(file);
+  img.onload = () => {
+    sandboxCanvas.setCustomImage(img);
+    if (imgToggle) imgToggle.checked = true;
+    soundEngine.playResonance();
+    URL.revokeObjectURL(url);
+  };
+  img.src = url;
+});
+
+// =========================================================================
+// 5.5 VOL. 02 · Fourier Epicycles Pavilion
+// =========================================================================
+const fourierNVal = document.getElementById('fourier-n-val');
+const fourierSpeedVal = document.getElementById('fourier-speed-val');
+const fourierCanvas = new FourierCanvas(document.getElementById('fourier-canvas'), {
+  onChange: ({ harmonics }) => {
+    if (fourierNVal) fourierNVal.textContent = `N = ${harmonics}`;
+  },
+});
+
+document.getElementById('fourier-n')?.addEventListener('input', (e) => {
+  const n = parseInt(e.target.value, 10);
+  fourierCanvas.setHarmonics(n);
+});
+
+document.getElementById('fourier-speed')?.addEventListener('input', (e) => {
+  const s = parseFloat(e.target.value);
+  fourierCanvas.setSpeed(s);
+  if (fourierSpeedVal) fourierSpeedVal.textContent = `${s.toFixed(1)}×`;
+});
+
+document.querySelectorAll('[data-fourier-preset]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    soundEngine.playUIClick(600);
+    fourierCanvas.loadPreset(btn.getAttribute('data-fourier-preset'));
+  });
+});
+
 // =========================================================================
 // 6. Scroll Choreography (Vertical ↓ → Horizontal → → Vertical ↓) + Main Loop
 //    Zero forced layout reads inside rAF — all metrics cached on resize!
@@ -353,6 +504,7 @@ const galleryTrack = document.getElementById('gallery-track');
 const galleryRailFill = document.getElementById('gallery-rail-fill');
 const galleryIndicator = document.getElementById('gallery-plate-indicator');
 const sandboxEl = document.getElementById('sandbox');
+const fourierEl = document.getElementById('fourier');
 const colophonEl = document.querySelector('.colophon');
 
 const metrics = {
@@ -363,6 +515,7 @@ const metrics = {
   runwayScrollable: 1,
   maxTranslate: 0,
   sandTop: 0,
+  fourierTop: 0,
   colTop: 0,
 };
 
@@ -374,6 +527,7 @@ function cacheLayoutMetrics() {
   metrics.runwayScrollable = Math.max(1, galleryRunway.offsetHeight - metrics.winH);
   metrics.maxTranslate = Math.max(0, galleryTrack.scrollWidth - metrics.winW + 48);
   metrics.sandTop = sandboxEl.offsetTop - 120;
+  metrics.fourierTop = fourierEl.offsetTop - 100;
   metrics.colTop = colophonEl.offsetTop - 90;
   scrollEngine.updateBounds();
 }
@@ -423,15 +577,15 @@ scrollEngine.onUpdate(({ scrollY, velocity, progress, dt }) => {
   galleryTrack.style.transform = `translate3d(${(-horizontalX).toFixed(2)}px, 0, 0) skewX(${skew.toFixed(2)}deg)`;
   galleryRailFill.style.transform = `scaleX(${horizProgress.toFixed(4)})`;
 
-  const plateIdx = Math.min(4, Math.floor(horizProgress * 4) + 1);
-  const plateText = `PLATE 0${plateIdx} / 04`;
+  const plateIdx = Math.min(6, Math.floor(horizProgress * 6) + 1);
+  const plateText = `PLATE 0${plateIdx} / 06`;
   if (plateText !== lastPlateText) {
     galleryIndicator.textContent = plateText;
     lastPlateText = plateText;
   }
 
   // 4. Active Section & Dark/Light Header Contrast Adaptation
-  const isDarkBand = (scrollY >= metrics.manTop && scrollY < metrics.runwayTop - 40) || scrollY >= metrics.colTop;
+  const isDarkBand = (scrollY >= metrics.manTop && scrollY < metrics.runwayTop - 40) || scrollY >= metrics.fourierTop;
   if (isDarkBand !== lastIsDark) {
     hudHeader.classList.toggle('is-dark', isDarkBand);
     lastIsDark = isDarkBand;
@@ -447,8 +601,11 @@ scrollEngine.onUpdate(({ scrollY, velocity, progress, dt }) => {
   } else if (scrollY < metrics.sandTop) {
     nextSection = `03 / EXHIBITION (0${plateIdx})`;
     nextAxis = 'AXIS: X →';
-  } else {
+  } else if (scrollY < metrics.fourierTop) {
     nextSection = '04 / TRANSFORM LAB';
+    nextAxis = 'AXIS: Y ↓';
+  } else {
+    nextSection = '05 / VOL. 02 FOURIER';
     nextAxis = 'AXIS: Y ↓';
   }
 
@@ -461,10 +618,16 @@ scrollEngine.onUpdate(({ scrollY, velocity, progress, dt }) => {
     lastAxisText = nextAxis;
   }
 
-  // 5. Render GPU & Dirty-Flagged Canvases
+  // 5. Render GPU & Visibility-Gated Canvases (120fps Budget)
   contourField.render(dt);
   if (scrollY < metrics.winH * 1.25) {
     hologramHero.render(dt);
+  }
+  if (scrollY >= metrics.runwayTop - metrics.winH && scrollY <= metrics.sandTop + metrics.winH) {
+    lattice3D.render(dt);
+  }
+  if (scrollY >= metrics.fourierTop - metrics.winH * 1.2) {
+    fourierCanvas.render(dt);
   }
 
   if (labAnimating) {
