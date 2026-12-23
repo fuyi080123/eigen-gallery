@@ -67,7 +67,7 @@ export class SoundEngine {
   // Button click audio intentionally muted
   playUIClick() {}
 
-  // Crystalline, transparent pure-sine glass harmonic bloom (D4 -> A4 -> E5 -> airy A5)
+  // Single, whisper-quiet architectural crystal tap (zero arpeggio, zero fanfare)
   playResonance() {
     if (!this.enabled) return;
     const ctx = this.ensureContext();
@@ -76,33 +76,29 @@ export class SoundEngine {
 
     const filter = ctx.createBiquadFilter();
     filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(3200, t);
+    filter.frequency.setValueAtTime(1600, t);
     filter.connect(ctx.destination);
 
+    // One poised fundamental (G4 392Hz) + barest whisper of octave sheen (G5 784Hz)
     const voices = [
-      { freq: 293.66, peak: 0.016, delay: 0.0,   attack: 0.030, hold: 0.40, release: 1.12 }, // D4 gentle anchor
-      { freq: 440.0,  peak: 0.020, delay: 0.034, attack: 0.025, hold: 0.44, release: 1.20 }, // A4 clear open fifth
-      { freq: 659.25, peak: 0.014, delay: 0.068, attack: 0.022, hold: 0.48, release: 1.26 }, // E5 luminous glass tone
-      { freq: 880.0,  peak: 0.006, delay: 0.100, attack: 0.020, hold: 0.35, release: 1.02 }, // A5 whisper shimmer
+      { freq: 392.0, peak: 0.014, dur: 0.95 },
+      { freq: 784.0, peak: 0.0028, dur: 0.45 },
     ];
 
-    voices.forEach(({ freq, peak, delay, attack, hold, release }) => {
-      const start = t + delay;
+    voices.forEach(({ freq, peak, dur }) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, start);
+      osc.frequency.setValueAtTime(freq, t);
 
-      // Crisp bloom -> brief natural sustain -> precise piano-damper lift-off
-      gain.gain.setValueAtTime(0.0001, start);
-      gain.gain.linearRampToValueAtTime(peak, start + attack);
-      gain.gain.exponentialRampToValueAtTime(peak * 0.42, start + hold);
-      gain.gain.exponentialRampToValueAtTime(0.0001, start + release);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.linearRampToValueAtTime(peak, t + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
 
       osc.connect(gain);
       gain.connect(filter);
-      osc.start(start);
-      osc.stop(start + release + 0.04);
+      osc.start(t);
+      osc.stop(t + dur + 0.04);
     });
   }
 }
