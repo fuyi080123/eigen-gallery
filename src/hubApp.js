@@ -132,18 +132,18 @@ const hudProg = document.getElementById('hud-progress');
 const hudProgBar = document.getElementById('hud-progress-bar');
 
 const hallsEl = document.getElementById('exhibitions');
-const philoEl = document.getElementById('philosophy');
+const colophonEl = document.querySelector('.colophon');
 
 const metrics = {
   winH: window.innerHeight,
   hallsTop: 0,
-  philoTop: 0,
+  colophonTop: 0,
 };
 
 function cacheLayoutMetrics() {
   metrics.winH = window.innerHeight;
   metrics.hallsTop = (hallsEl?.offsetTop ?? 900) - 90;
-  metrics.philoTop = (philoEl?.offsetTop ?? 1800) - 90;
+  metrics.colophonTop = (colophonEl?.offsetTop ?? 2000) - 90;
   scrollEngine.updateBounds();
 }
 
@@ -176,7 +176,7 @@ scrollEngine.onUpdate(({ scrollY, velocity, progress, dt }) => {
     hudProgBar.style.transform = `scaleX(${progress.toFixed(4)})`;
   }
 
-  const isDark = scrollY >= metrics.philoTop;
+  const isDark = scrollY >= metrics.colophonTop;
   if (isDark !== lastDark && hudHeader) {
     hudHeader.classList.toggle('is-dark', isDark);
     lastDark = isDark;
@@ -185,9 +185,7 @@ scrollEngine.onUpdate(({ scrollY, velocity, progress, dt }) => {
   const nextSec =
     scrollY < metrics.hallsTop
       ? '00 / LOBBY'
-      : scrollY < metrics.philoTop
-        ? '01 / EXHIBITION HALLS'
-        : '02 / SOLEMN PLAY';
+      : '01 / EXHIBITION HALLS';
   if (nextSec !== lastSec && hudSection) {
     hudSection.textContent = nextSec;
     lastSec = nextSec;

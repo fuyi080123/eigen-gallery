@@ -243,56 +243,8 @@
   color: var(--ink-light);
 }
 
-/* Dark Philosophy Band */
-.hub-philosophy {
-  position: relative;
-  background: var(--bg-dark);
-  color: var(--ink-light);
-  padding: clamp(72px, 10vh, 120px) clamp(20px, 4vw, 64px);
-}
-
-.hub-philosophy-inner {
-  max-width: 1340px;
-  margin: 0 auto;
-}
-
-.hub-pillars {
-  margin-top: 40px;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
-}
-
-.hub-pillar {
-  padding: 24px 26px;
-  border: 1px solid var(--line-dark);
-  background: rgba(16, 21, 33, 0.72);
-}
-
-.hub-pillar-num {
-  font-size: 10.5px;
-  letter-spacing: 0.16em;
-  color: var(--klein-bright);
-}
-
-.hub-pillar h3 {
-  margin: 12px 0 8px;
-  font-size: 1.5rem;
-  font-weight: 500;
-}
-
-.hub-pillar p {
-  margin: 0;
-  font-size: 13.5px;
-  line-height: 1.72;
-  color: var(--ink-light-muted);
-}
-
 @media (max-width: 1023px) {
   .hall-grid {
-    grid-template-columns: 1fr;
-  }
-  .hub-pillars {
     grid-template-columns: 1fr;
   }
 }
@@ -317,8 +269,5 @@
   }
   .hall-enter {
     min-height: 40px;
-  }
-  .hub-philosophy {
-    padding: 56px 16px;
   }
 }
