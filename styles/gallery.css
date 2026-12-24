@@ -664,9 +664,14 @@ a.vol-item {
 .btn-klein,
 .btn-outline,
 .btn-top {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   padding: 13px 22px;
   font-size: 11px;
   letter-spacing: 0.15em;
+  line-height: 1;
   cursor: pointer;
   transition: transform 0.25s ease, background 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
 }
@@ -2169,6 +2174,10 @@ a.vol-item {
 
 /* Tier 2 · iPad Portrait (768px – 1023px): Canvas-First Native Horizontal Scroll-Snap */
 @media (min-width: 768px) and (max-width: 1023px) {
+  .hud-telemetry {
+    display: none;
+  }
+
   .gallery-topbar {
     position: relative;
     top: auto;

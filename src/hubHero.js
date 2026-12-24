@@ -1,4 +1,4 @@
-import { getWebGLDpr, onStableResize } from './viewportUtils.js';
+import { getWebGLDpr, isPhoneViewport, onStableResize } from './viewportUtils.js';
 
 /**
  * 4D Tesseract (Hypercube) Real-Time Stereographic Projection (WebGL)
@@ -6,6 +6,12 @@ import { getWebGLDpr, onStableResize } from './viewportUtils.js';
  * Performs true 4D rotations in XW and ZW planes, projecting all 16 vertices,
  * translucent smoked-obsidian / Klein-Blue square cells, and 32 razor-sharp
  * cobalt & obsidian 4D projection beams into 3D gallery space.
+ *
+ * Mobile & iPad adaptations:
+ *   - Aspect-aware camera framing prevents horizontal clipping on narrow screens.
+ *   - Touch / Apple Pencil horizontal drag rotates the 4D projection without
+ *     blocking native vertical scrolling (paired with `touch-action: pan-y`).
+ *   - Pre-allocated buffers & cached shader locations for cool 120fps operation.
  */
 
 function createShader(gl, type, source) {
@@ -22,6 +28,7 @@ function createShader(gl, type, source) {
 function createProgram(gl, vsSrc, fsSrc) {
   const vs = createShader(gl, gl.VERTEX_SHADER, vsSrc);
   const fs = createShader(gl, gl.FRAGMENT_SHADER, fsSrc);
+  if (!vs || !fs) return null;
   const p = gl.createProgram();
   gl.attachShader(p, vs);
   gl.attachShader(p, fs);
@@ -115,11 +122,22 @@ export class HubHero {
     this.rotY = 0.56;
     this.scrollTilt = 0;
 
+    // Pre-allocated working arrays for zero-GC 120fps rendering
+    this.pts3 = Array.from({ length: 16 }, () => [0, 0, 0]);
+    this.ws = new Float32Array(16);
+
+    // Touch / Pencil gentle drag state (never blocks vertical page scroll)
+    this._touchDragId = null;
+    this._touchLastX = 0;
+    this._touchLastY = 0;
+
     this.initPrograms();
     this.initBuffers();
     this.resize();
 
     this._unsubResize = onStableResize(() => this.resize());
+
+    // Desktop fine-pointer parallax (unchanged)
     this._onPointerMove = (e) => {
       if (e.pointerType === 'touch') return;
       const nx = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
@@ -128,11 +146,41 @@ export class HubHero {
       this.targetRotX = 0.34 + ny * 0.45;
     };
     window.addEventListener('pointermove', this._onPointerMove, { passive: true });
+
+    // Mobile / iPad touch & stylus orbit directly on the hero stage
+    this._onCanvasPointerDown = (e) => {
+      if (e.pointerType === 'mouse') return;
+      this._touchDragId = e.pointerId;
+      this._touchLastX = e.clientX;
+      this._touchLastY = e.clientY;
+    };
+    this._onCanvasPointerMove = (e) => {
+      if (this._touchDragId === null || e.pointerId !== this._touchDragId) return;
+      const dx = e.clientX - this._touchLastX;
+      const dy = e.clientY - this._touchLastY;
+      this._touchLastX = e.clientX;
+      this._touchLastY = e.clientY;
+      this.targetRotY += dx * 0.0085;
+      this.targetRotX = Math.max(-0.85, Math.min(1.15, this.targetRotX + dy * 0.0045));
+    };
+    this._onCanvasPointerUp = (e) => {
+      if (e.pointerId === this._touchDragId) {
+        this._touchDragId = null;
+      }
+    };
+    canvas.addEventListener('pointerdown', this._onCanvasPointerDown, { passive: true });
+    window.addEventListener('pointermove', this._onCanvasPointerMove, { passive: true });
+    window.addEventListener('pointerup', this._onCanvasPointerUp, { passive: true });
+    window.addEventListener('pointercancel', this._onCanvasPointerUp, { passive: true });
   }
 
   destroy() {
     this._unsubResize?.();
     window.removeEventListener('pointermove', this._onPointerMove);
+    this.canvas?.removeEventListener('pointerdown', this._onCanvasPointerDown);
+    window.removeEventListener('pointermove', this._onCanvasPointerMove);
+    window.removeEventListener('pointerup', this._onCanvasPointerUp);
+    window.removeEventListener('pointercancel', this._onCanvasPointerUp);
   }
 
   initPrograms() {
@@ -156,6 +204,11 @@ export class HubHero {
       }
     `;
     this.prog = createProgram(gl, vs, fs);
+    if (this.prog) {
+      this.posLoc = gl.getAttribLocation(this.prog, 'aPos');
+      this.colLoc = gl.getAttribLocation(this.prog, 'aColor');
+      this.mvpLoc = gl.getUniformLocation(this.prog, 'uMVP');
+    }
   }
 
   initBuffers() {
@@ -174,7 +227,7 @@ export class HubHero {
   resize() {
     if (!this.gl) return;
     const rect = this.canvas.getBoundingClientRect();
-    const dpr = getWebGLDpr(1.5, 1.3);
+    const dpr = getWebGLDpr(1.5, 1.35);
     this.canvas.width = Math.max(1, Math.floor(rect.width * dpr));
     this.canvas.height = Math.max(1, Math.floor(rect.height * dpr));
     this.gl.viewport(0, 0, this.canvas.width, this.canvas.height);
@@ -191,10 +244,10 @@ export class HubHero {
     const cXW = Math.cos(aXW), sXW = Math.sin(aXW);
     const cZW = Math.cos(aZW), sZW = Math.sin(aZW);
 
-    const pts3 = new Array(16);
-    const ws = new Array(16);
+    const dist4 = 3.05;
     for (let i = 0; i < 16; i++) {
-      let [x, y, z, w] = VERTS_4D[i];
+      const v = VERTS_4D[i];
+      const x = v[0], y = v[1], z = v[2], w = v[3];
       // Rotate XW
       const x1 = x * cXW - w * sXW;
       const w1 = x * sXW + w * cXW;
@@ -202,12 +255,13 @@ export class HubHero {
       const z2 = z * cZW - w1 * sZW;
       const w2 = z * sZW + w1 * cZW;
 
-      const dist4 = 3.05;
       const scale = 1.68 / (dist4 - w2);
-      pts3[i] = [x1 * scale, y * scale, z2 * scale];
-      ws[i] = w2;
+      const out = this.pts3[i];
+      out[0] = x1 * scale;
+      out[1] = y * scale;
+      out[2] = z2 * scale;
+      this.ws[i] = w2;
     }
-    return { pts3, ws };
   }
 
   render(dt) {
@@ -219,60 +273,62 @@ export class HubHero {
     this.rotX += (this.targetRotX + this.scrollTilt * 0.38 - this.rotX) * alpha;
     this.rotY += (this.targetRotY - this.rotY) * alpha;
 
-    const { pts3, ws } = this.project4D();
+    this.project4D();
+    const pts3 = this.pts3;
+    const ws = this.ws;
 
     // Populate translucent obsidian & Klein Blue cell faces
     let tp = 0, tc = 0;
-    const pushTri = (a, b, c, col) => {
+    const pushTri = (a, b, c, r, g, bl, al) => {
       this.triPos[tp++] = a[0]; this.triPos[tp++] = a[1]; this.triPos[tp++] = a[2];
       this.triPos[tp++] = b[0]; this.triPos[tp++] = b[1]; this.triPos[tp++] = b[2];
       this.triPos[tp++] = c[0]; this.triPos[tp++] = c[1]; this.triPos[tp++] = c[2];
       for (let k = 0; k < 3; k++) {
-        this.triCol[tc++] = col[0]; this.triCol[tc++] = col[1];
-        this.triCol[tc++] = col[2]; this.triCol[tc++] = col[3];
+        this.triCol[tc++] = r; this.triCol[tc++] = g;
+        this.triCol[tc++] = bl; this.triCol[tc++] = al;
       }
     };
 
-    for (const [i0, i1, i2, i3] of CELL_FACES) {
+    for (let f = 0; f < CELL_FACES.length; f++) {
+      const [i0, i1, i2, i3] = CELL_FACES[f];
       const avgW = (ws[i0] + ws[i1] + ws[i2] + ws[i3]) * 0.25;
       // Deeper w-depth = luminous International Klein Blue core; outer w = smoked obsidian glass
       const innerMix = Math.max(0, Math.min(1, (0.6 - avgW) * 0.72));
-      const col = [
-        0.045 * (1 - innerMix) + 0.02 * innerMix,
-        0.065 * (1 - innerMix) + 0.22 * innerMix,
-        0.115 * (1 - innerMix) + 0.76 * innerMix,
-        0.22 + innerMix * 0.34,
-      ];
-      pushTri(pts3[i0], pts3[i1], pts3[i2], col);
-      pushTri(pts3[i0], pts3[i2], pts3[i3], col);
+      const r = 0.045 * (1 - innerMix) + 0.02 * innerMix;
+      const g = 0.065 * (1 - innerMix) + 0.22 * innerMix;
+      const bl = 0.115 * (1 - innerMix) + 0.76 * innerMix;
+      const al = 0.22 + innerMix * 0.34;
+      pushTri(pts3[i0], pts3[i1], pts3[i2], r, g, bl, al);
+      pushTri(pts3[i0], pts3[i2], pts3[i3], r, g, bl, al);
     }
 
     // Populate 32 4D edges + 3 subtle coordinate axes
     let lp = 0, lc = 0;
-    const pushLine = (a, b, col) => {
+    const pushLine = (a, b, r, g, bl, al) => {
       this.linePos[lp++] = a[0]; this.linePos[lp++] = a[1]; this.linePos[lp++] = a[2];
       this.linePos[lp++] = b[0]; this.linePos[lp++] = b[1]; this.linePos[lp++] = b[2];
       for (let k = 0; k < 2; k++) {
-        this.lineCol[lc++] = col[0]; this.lineCol[lc++] = col[1];
-        this.lineCol[lc++] = col[2]; this.lineCol[lc++] = col[3];
+        this.lineCol[lc++] = r; this.lineCol[lc++] = g;
+        this.lineCol[lc++] = bl; this.lineCol[lc++] = al;
       }
     };
 
-    for (const [i, j, bit] of EDGES_4D) {
+    for (let e = 0; e < EDGES_4D.length; e++) {
+      const [i, j, bit] = EDGES_4D[e];
       const avgW = (ws[i] + ws[j]) * 0.5;
-      const is4DStrut = bit === 3;
-      const col = is4DStrut
-        ? [0.06, 0.28, 0.92, 0.88]
-        : avgW < 0
-          ? [0.14, 0.38, 1.0, 0.92]
-          : [0.06, 0.09, 0.14, 0.85];
-      pushLine(pts3[i], pts3[j], col);
+      if (bit === 3) {
+        pushLine(pts3[i], pts3[j], 0.06, 0.28, 0.92, 0.88);
+      } else if (avgW < 0) {
+        pushLine(pts3[i], pts3[j], 0.14, 0.38, 1.0, 0.92);
+      } else {
+        pushLine(pts3[i], pts3[j], 0.06, 0.09, 0.14, 0.85);
+      }
     }
 
     const ax = 1.95;
-    pushLine([-ax, 0, 0], [ax, 0, 0], [0.0, 0.184, 0.655, 0.22]);
-    pushLine([0, -ax, 0], [0, ax, 0], [0.06, 0.08, 0.12, 0.16]);
-    pushLine([0, 0, -ax], [0, 0, ax], [0.06, 0.08, 0.12, 0.14]);
+    pushLine([-ax, 0, 0], [ax, 0, 0], 0.0, 0.184, 0.655, 0.22);
+    pushLine([0, -ax, 0], [0, ax, 0], 0.06, 0.08, 0.12, 0.16);
+    pushLine([0, 0, -ax], [0, 0, ax], 0.06, 0.08, 0.12, 0.14);
 
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -283,37 +339,43 @@ export class HubHero {
 
     const aspect = this.canvas.width / Math.max(1, this.canvas.height);
     const proj = perspective((38 * Math.PI) / 180, aspect, 0.1, 40);
-    const view = translate(0, 0, -5.0);
+    // Responsive framing: keep exact -5.0 on desktop; pull back gracefully if portrait aspect < 1,
+    // or bring slightly closer on wide-box phone stage so the 4D hypercube sits cleanly unclipped.
+    const camZ =
+      aspect < 0.95
+        ? -5.0 / Math.max(0.74, aspect)
+        : isPhoneViewport()
+          ? -4.6
+          : -5.0;
+    const view = translate(0, 0, camZ);
     const model = mulMat4(rotX(this.rotX), rotY(this.time * 0.18 + this.rotY));
     const mvp = mulMat4(proj, mulMat4(view, model));
 
     gl.useProgram(this.prog);
-    const posLoc = gl.getAttribLocation(this.prog, 'aPos');
-    const colLoc = gl.getAttribLocation(this.prog, 'aColor');
-    gl.uniformMatrix4fv(gl.getUniformLocation(this.prog, 'uMVP'), false, mvp);
+    gl.uniformMatrix4fv(this.mvpLoc, false, mvp);
 
     // 1. Draw translucent 4D cell planes (depthMask false so inner Klein cube shines cleanly through)
     gl.depthMask(false);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.triPosBuf);
     gl.bufferData(gl.ARRAY_BUFFER, this.triPos, gl.DYNAMIC_DRAW);
-    gl.enableVertexAttribArray(posLoc);
-    gl.vertexAttribPointer(posLoc, 3, gl.FLOAT, false, 0, 0);
+    gl.enableVertexAttribArray(this.posLoc);
+    gl.vertexAttribPointer(this.posLoc, 3, gl.FLOAT, false, 0, 0);
 
     gl.bindBuffer(gl.ARRAY_BUFFER, this.triColBuf);
     gl.bufferData(gl.ARRAY_BUFFER, this.triCol, gl.DYNAMIC_DRAW);
-    gl.enableVertexAttribArray(colLoc);
-    gl.vertexAttribPointer(colLoc, 4, gl.FLOAT, false, 0, 0);
+    gl.enableVertexAttribArray(this.colLoc);
+    gl.vertexAttribPointer(this.colLoc, 4, gl.FLOAT, false, 0, 0);
     gl.drawArrays(gl.TRIANGLES, 0, tp / 3);
 
     // 2. Draw razor-sharp 4D struts & edges
     gl.depthMask(true);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.linePosBuf);
     gl.bufferData(gl.ARRAY_BUFFER, this.linePos, gl.DYNAMIC_DRAW);
-    gl.vertexAttribPointer(posLoc, 3, gl.FLOAT, false, 0, 0);
+    gl.vertexAttribPointer(this.posLoc, 3, gl.FLOAT, false, 0, 0);
 
     gl.bindBuffer(gl.ARRAY_BUFFER, this.lineColBuf);
     gl.bufferData(gl.ARRAY_BUFFER, this.lineCol, gl.DYNAMIC_DRAW);
-    gl.vertexAttribPointer(colLoc, 4, gl.FLOAT, false, 0, 0);
+    gl.vertexAttribPointer(this.colLoc, 4, gl.FLOAT, false, 0, 0);
     gl.drawArrays(gl.LINES, 0, lp / 3);
   }
 }

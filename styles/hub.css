@@ -243,15 +243,170 @@
   color: var(--ink-light);
 }
 
+/* Tier 2 · iPad Portrait (768px – 1023px): Unobstructed Gallery Vitrine Flow */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .hub-page .hero-frame {
+    justify-content: flex-start;
+    padding: 24px 36px 28px;
+  }
+  .hub-page .hero-corner {
+    position: static;
+  }
+  .hub-page .hero-corner.top-right {
+    display: none;
+  }
+  .hub-page .hero-typography {
+    order: 1;
+    margin: 22px 0 0;
+    padding-top: 0;
+    gap: 14px;
+  }
+  .hub-page .hero-holo-stage {
+    order: 2;
+    position: relative;
+    inset: auto;
+    flex: 0 0 auto;
+    width: 100%;
+    height: clamp(380px, 43dvh, 510px);
+    margin: auto 0;
+    overflow: hidden;
+    pointer-events: auto;
+    touch-action: pan-y;
+    background: radial-gradient(circle at 50% 50%, rgba(0, 47, 167, 0.09) 0%, rgba(0, 47, 167, 0) 56%);
+  }
+  .hub-page #hologram-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    touch-action: pan-y;
+  }
+  .hub-page .holo-reticle {
+    width: min(360px, 52vw);
+    height: min(360px, 52vw);
+    opacity: 0.44;
+  }
+  .hub-page .hero-footer {
+    order: 3;
+    margin-top: auto;
+    margin-bottom: 18px;
+  }
+  .hub-page .hero-cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .hub-page .scroll-cue {
+    order: 4;
+    position: static;
+  }
+}
+
 @media (max-width: 1023px) {
   .hall-grid {
     grid-template-columns: 1fr;
   }
 }
 
+/* Tier 3 · Phone Portrait (< 768px): Swiss Poster Flow — Zero Overlap, Touch-Interactive 4D Stage */
 @media (max-width: 767px) {
+  .hub-page .hero-frame {
+    justify-content: flex-start;
+    padding: 14px 18px 20px;
+  }
+  .hub-page .hero-corner.top-left {
+    position: static;
+    margin-bottom: 14px;
+    font-size: 9px;
+    gap: 3px;
+  }
+  .hub-page .hero-typography {
+    order: 1;
+    margin: 0;
+    padding-top: 0;
+    gap: 10px;
+  }
+  .hub-page .hero-kicker {
+    gap: 8px;
+    font-size: 9.5px;
+    letter-spacing: 0.12em;
+    flex-wrap: wrap;
+  }
+  .hub-page .hero-title {
+    gap: 4px;
+  }
+  .hub-page .title-line {
+    gap: 10px;
+  }
+  .hub-page .serif-italic {
+    font-size: clamp(2.85rem, 13.5vw, 3.85rem);
+    line-height: 0.92;
+  }
+  .hub-page .title-sub-cn {
+    font-size: clamp(1.08rem, 4.8vw, 1.35rem);
+    letter-spacing: 0.14em;
+    margin-top: 2px;
+  }
+  .hub-page .hero-holo-stage {
+    order: 2;
+    position: relative;
+    inset: auto;
+    flex: 0 0 auto;
+    width: 100%;
+    height: clamp(235px, 34dvh, 305px);
+    margin: auto 0;
+    overflow: hidden;
+    pointer-events: auto;
+    touch-action: pan-y;
+    background: radial-gradient(circle at 50% 50%, rgba(0, 47, 167, 0.09) 0%, rgba(0, 47, 167, 0) 60%);
+  }
+  .hub-page #hologram-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    touch-action: pan-y;
+  }
+  .hub-page .holo-reticle {
+    width: min(236px, 62vw);
+    height: min(236px, 62vw);
+    opacity: 0.42;
+  }
   .hub-page .hero-footer {
-    margin-bottom: 26px;
+    order: 3;
+    margin-top: auto;
+    margin-bottom: 14px;
+    gap: 12px;
+  }
+  .hub-page .hero-lead {
+    max-width: none;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    line-height: 1.66;
+    background: rgba(243, 244, 246, 0.72);
+  }
+  .hub-page .hero-cta-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+  }
+  .hub-page .hero-cta-row .btn-klein {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+  .hub-page .hero-cta-row .btn-klein,
+  .hub-page .hero-cta-row .btn-outline {
+    min-height: 44px;
+    padding: 11px 12px;
+    font-size: 10px;
+    letter-spacing: 0.13em;
+    white-space: nowrap;
+  }
+  .hub-page .scroll-cue {
+    order: 4;
+    position: static;
+    margin-top: 2px;
   }
   .hub-halls {
     padding: 52px 14px 64px;
