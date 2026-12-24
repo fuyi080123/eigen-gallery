@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EIGEN // GALLERY — VOL. 03 微积分的流动本质</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+SC:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles/gallery.css" />
+  <link rel="stylesheet" href="./styles/calculus.css" />
+</head>
+<body class="calculus-page">
+  <!-- Opening Museum Curtain -->
+  <div id="preloader" class="preloader" aria-hidden="true">
+    <div class="preloader-inner">
+      <div class="preloader-meta mono">
+        <span>EIGEN // MONOGRAPH VOL. 03</span>
+        <span id="preloader-lim">Δx → 1.500</span>
+      </div>
+      <div class="preloader-counter serif" id="preloader-count">000</div>
+      <div class="preloader-bar"><span id="preloader-fill"></span></div>
+      <div class="preloader-sub mono">INITIALIZING DIFFERENTIAL FLOW &amp; REAL-WORLD TWINS</div>
+    </div>
+  </div>
+
+  <!-- Global Fixed Dynamic Noise Contour Undercurrent -->
+  <canvas id="contour-canvas" aria-hidden="true"></canvas>
+
+  <!-- Fixed Editorial Top Telemetry Bar -->
+  <header class="hud-header">
+    <a href="#hero" class="brand" data-scroll-to="#hero">
+      <span class="brand-dot"></span>
+      <span class="mono brand-name">EIGEN // CALCULUS</span>
+    </a>
+
+    <div class="hud-center mono">
+      <span id="hud-section">01 / OVERTURE</span>
+      <span class="hud-divider"></span>
+      <span id="hud-axis">AXIS: Y ↓</span>
+    </div>
+
+    <div class="hud-right">
+      <div class="hud-telemetry mono">
+        <span id="hud-velocity">v 0000</span>
+        <span class="hud-sep">|</span>
+        <span id="hud-progress">00%</span>
+      </div>
+      <div class="audio-control">
+        <button id="audio-toggle" class="audio-btn mono" type="button" aria-pressed="false" title="Toggle Precision Acoustics &amp; Cello Ambience">
+          <span class="audio-dot"></span>
+          <span id="audio-label">AUDIO: OFF</span>
+        </button>
+        <div class="audio-popover mono" role="region" aria-label="Master Audio Level">
+          <div class="audio-pop-head">
+            <span>MASTER LEVEL</span>
+            <span id="audio-vol-val" class="klein-text">60%</span>
+          </div>
+          <input id="audio-volume" type="range" min="0" max="100" step="1" value="60" />
+          <div class="audio-pop-foot">SOFT LIMITER · SAVED LOCALLY</div>
+        </div>
+      </div>
+      <button id="menu-toggle" class="menu-btn mono" type="button" aria-expanded="false">
+        <span>INDEX</span>
+        <span class="menu-bars"><i></i><i></i></span>
+      </button>
+    </div>
+    <div class="hud-progress-track"><div id="hud-progress-bar"></div></div>
+  </header>
+
+  <!-- Fullscreen Curtain Navigation Menu -->
+  <nav id="curtain-menu" class="curtain-menu" aria-hidden="true">
+    <div class="curtain-grid">
+      <div class="curtain-col-left">
+        <p class="mono label-klein-bright">EXHIBITION INDEX — VOL. 03 CALCULUS</p>
+        <div class="curtain-vol-switch mono">
+          <a href="./index.html" class="curtain-vol-link">VOL. 01 · LINEAR ALGEBRA</a>
+          <a href="./calculus.html" class="curtain-vol-link is-current">VOL. 03 · CALCULUS &amp; FLOW</a>
+        </div>
+        <ul class="curtain-links">
+          <li><button type="button" data-scroll-to="#hero"><span class="mono">01</span><span class="serif">Overture · 微分流形序章</span></button></li>
+          <li><button type="button" data-scroll-to="#manifesto"><span class="mono">02</span><span class="serif">Manifesto · 1:1 双镜宣言</span></button></li>
+          <li><button type="button" data-scroll-to="#gallery-runway"><span class="mono">03</span><span class="serif">Exhibition → 1:1 书面 × 现实展廊</span></button></li>
+          <li><button type="button" data-scroll-to="#sandbox"><span class="mono">04</span><span class="serif">Flux Lab · 自由微积分实验台</span></button></li>
+          <li><button type="button" data-scroll-to="#phase-flow"><span class="mono">05</span><span class="serif">Phase Flow · 微分方程流场馆</span></button></li>
+        </ul>
+      </div>
+      <div class="curtain-col-right mono">
+        <div class="curtain-spec">
+          <div class="spec-row"><span>SUBJECT</span><span>CALCULUS &amp; DIFFERENTIAL FLOW</span></div>
+          <div class="spec-row"><span>CURATION RATIO</span><span>TEXTBOOK 1 : 1 REAL LIFE</span></div>
+          <div class="spec-row"><span>PIGMENT</span><span>IKB #002FA7 (KLEIN BLUE)</span></div>
+          <div class="spec-row"><span>TRAJECTORY</span><span>DESCEND ↓ → TRAVERSE → ↓</span></div>
+        </div>
+        <p class="curtain-quote serif">
+          “Calculus is the microscope that freezes an instant, and the loom that weaves fragments back into reality.”
+        </p>
+      </div>
+    </div>
+  </nav>
+
+  <main id="smooth-content">
+    <!-- =========================================================
+         ACT I · MONUMENTAL HOLOGRAPHIC HERO (VERTICAL)
+         ========================================================= -->
+    <section id="hero" class="hero">
+      <div class="hero-frame">
+        <div class="hero-corner top-left mono">
+          <span>FIG. 03 / DIFFERENTIAL MANIFOLD</span>
+          <span>d/dx ∫ f(t)dt = f(x)</span>
+        </div>
+        <div class="hero-corner top-right mono">
+          <span>RATIO: TEXTBOOK 1 : 1 REAL LIFE</span>
+          <span id="hero-cursor-coord">x: +0.00  t: +0.00</span>
+        </div>
+
+        <!-- Centerpiece 3D WebGL Differential Manifold + Live Tangent Plane -->
+        <div class="hero-holo-stage">
+          <canvas id="calculus-hero-canvas"></canvas>
+          <div class="holo-reticle" aria-hidden="true">
+            <span class="reticle-ring"></span>
+            <span class="reticle-axis h"></span>
+            <span class="reticle-axis v"></span>
+          </div>
+        </div>
+
+        <div class="hero-typography">
+          <div class="hero-kicker mono">
+            <span class="klein-pill">VOL. 03</span>
+            <span>TEXTBOOK GEOMETRY × REAL-WORLD INTERACTION (1 : 1)</span>
+          </div>
+          <h1 class="hero-title">
+            <span class="title-line">
+              <span class="serif-display">FLUX</span>
+              <span class="serif-italic klein-text">Calculus</span>
+            </span>
+            <span class="title-sub-cn">微积分的流动本质</span>
+          </h1>
+          <div class="hero-bottom-row">
+            <p class="hero-lead">
+              每一块书面几何展板之后，都紧随一块现实世界的精密孪生交互——从割线到高速激光测速，从极值到 330mL 易拉罐省料，从泰勒展开到自动驾驶弯道预判。
+            </p>
+            <div class="hero-actions">
+              <button type="button" class="btn-klein mono" data-scroll-to="#gallery-runway">
+                ENTER 1:1 EXHIBITION →
+              </button>
+              <button type="button" class="btn-outline mono" data-scroll-to="#sandbox">
+                FLUX LAB
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-scroll-cue mono">
+          <span>SCROLL TO DESCEND</span>
+          <div class="scroll-line"><i></i></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         ACT II · EDITORIAL MANIFESTO (DARK OBSIDIAN CONTRAST BAND)
+         ========================================================= -->
+    <section id="manifesto" class="manifesto">
+      <div class="manifesto-inner">
+        <div class="manifesto-header">
+          <span class="mono label-klein-bright">02 / CURATORIAL MANIFESTO · DUAL-LENS 1:1</span>
+          <h2 class="manifesto-headline serif">
+            左眼看清公式的骨架，<br />
+            <em>右眼触摸现实的脉搏。</em>
+          </h2>
+        </div>
+
+        <div class="manifesto-spread">
+          <div class="manifesto-card arithmetic-card">
+            <div class="card-tag mono">THE TEXTBOOK WALL</div>
+            <div class="struck-formula mono">
+              <div class="formula-row">∀ε &gt; 0, ∃δ &gt; 0 : 0 &lt; |x − a| &lt; δ ⇒ |f(x) − L| &lt; ε</div>
+              <div class="formula-row">∫ sec³(x) dx = ½ sec(x)tan(x) + ½ ln|sec(x) + tan(x)| + C</div>
+              <div class="formula-row">d/dx [ arctan(√(1 − x²) / x) ] = −1 / √(1 − x²)</div>
+            </div>
+            <p class="card-desc">
+              背诵上百条积分技巧只会让人怀疑「微积分究竟有什么用」。本展馆坚持 <strong>1 : 1 双联策展</strong>：每一个书面数学核心概念（Plate A），都立即配对一个你亲手操控的现实工程装置（Plate B）。
+            </p>
+          </div>
+
+          <div class="manifesto-card geometry-card">
+            <div class="card-tag mono">FIVE TWIN PAIRS · 1 : 1</div>
+            <div class="essence-grid">
+              <div class="essence-item">
+                <span class="mono klein-index">01</span>
+                <div>
+                  <h3>极限 · 割线 ⇄ 高速瞬间测速</h3>
+                  <p>把两点间距缩向零，区间平均速度就坍缩为仪表盘上凝固的瞬时车速。</p>
+                </div>
+              </div>
+              <div class="essence-item">
+                <span class="mono klein-index">02</span>
+                <div>
+                  <h3>导数 · 斜率归零 ⇄ 易拉罐省料</h3>
+                  <p>所有最省钱、最省料、最稳态的工程拐点，本质上都是导数精准归零的平峰。</p>
+                </div>
+              </div>
+              <div class="essence-item">
+                <span class="mono klein-index">03</span>
+                <div>
+                  <h3>积分 · 黎曼薄片 ⇄ 汽车里程表</h3>
+                  <p>把每一瞬间的「速度 × 微小时间」拼接起来，曲线下面积就是车轮走过的真实里程。</p>
+                </div>
+              </div>
+              <div class="essence-item">
+                <span class="mono klein-index">04–05</span>
+                <div>
+                  <h3>基本定理 &amp; 泰勒 ⇄ 水库洪峰 &amp; 自动驾驶</h3>
+                  <p>洪峰不在暴雨最大时而在入流归零时；弯道不靠直线硬冲而靠高阶多项式预判。</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="manifesto-transition mono">
+          <span>NEXT PHASE: 10 TWIN PLATES (5 TEXTBOOK + 5 REAL LIFE)</span>
+          <span class="transition-arrow">↓ TURNS INTO →</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         ACT III · PINNED HORIZONTAL GALLERY (1:1 TEXTBOOK ↔ REAL LIFE)
+         ========================================================= -->
+    <section id="gallery-runway" class="gallery-runway">
+      <div class="gallery-sticky">
+        <div class="gallery-topbar mono">
+          <div class="gallery-topbar-left">
+            <span class="klein-dot-sm"></span>
+            <span>03 / CALCULUS DUAL-LENS CORRIDOR</span>
+            <span class="ratio-pill">TEXTBOOK 1 : 1 REAL LIFE</span>
+          </div>
+          <div class="gallery-topbar-right">
+            <div class="calibration-pips" id="calibration-pips" title="Square = Textbook · Circle = Real Life">
+              <span class="pip-label">PAIRS</span>
+              <span class="pip-pair"><i class="pip" data-pip="1a"></i><i class="pip pip-life" data-pip="1b"></i></span>
+              <span class="pip-pair"><i class="pip" data-pip="2a"></i><i class="pip pip-life" data-pip="2b"></i></span>
+              <span class="pip-pair"><i class="pip" data-pip="3a"></i><i class="pip pip-life" data-pip="3b"></i></span>
+              <span class="pip-pair"><i class="pip" data-pip="4a"></i><i class="pip pip-life" data-pip="4b"></i></span>
+              <span class="pip-pair"><i class="pip" data-pip="5a"></i><i class="pip pip-life" data-pip="5b"></i></span>
+            </div>
+            <span id="gallery-plate-indicator">01A / TEXTBOOK · LIMIT</span>
+          </div>
+        </div>
+
+        <div id="gallery-track" class="gallery-track">
+          <!-- ==================== PAIR 01 · LIMIT ==================== -->
+          <!-- PLATE 01A: TEXTBOOK LIMIT -->
+          <article class="plate" data-plate="01A" id="plate-el-1a">
+            <div class="plate-editorial">
+              <div>
+                <div class="plate-meta mono">
+                  <span class="plate-kind-tag plate-kind-textbook">TEXTBOOK · 01A</span>
+                  <span>LIMIT · SECANT → TANGENT</span>
+                </div>
+                <h2 class="plate-title serif">
+                  逼近瞬间<br /><em>Secant to Tangent</em>
+                </h2>
+              </div>
+
+              <div class="calibration-card" id="calib-card-1a">
+                <div class="calib-head mono">
+                  <span class="calib-tag">CALIBRATION 01A</span>
+                  <span class="calib-state" data-calib-state>AWAITING</span>
+                </div>
+                <p class="calib-prompt">
+                  拖动右侧曲线上的<strong class="crimson-text">红点 Q</strong>向<strong class="klein-text">蓝点 P</strong>逼近，将区间间隔 <span class="mono">Δx</span> 压缩至趋近于 <strong>0</strong>，把割线校准成切线。
+                </p>
+                <div class="calib-epiphany" data-calib-epiphany>
+                  <span class="mono klein-text">EPIPHANY · 0/0 的秘密</span>
+                  <p>Δx 永远不必真正等于 0，但割线斜率已经锁定了唯一的极限值——下一块展板看看高速公路如何用它抓拍超速。</p>
+                </div>
+              </div>
+
+              <div class="plate-telemetry mono" id="telemetry-plate-1a">
+                <div class="tele-box">
+                  <span class="tele-label">Δx STEP</span>
+                  <span class="tele-val crimson-text" data-field="dx">1.550</span>
+                </div>
+                <div class="tele-box">
+                  <span class="tele-label">SECANT Δy/Δx</span>
+                  <span class="tele-val" data-field="sec">1.35</span>
+                </div>
+                <div class="tele-box">
+                  <span class="tele-label">LIMIT f'(x₀)</span>
+                  <span class="tele-val klein-text" data-field="tan">0.42</span>
+                </div>
+              </div>
+
+              <details class="def-drawer">
+                <summary class="mono"><span>DEF. 数学注脚</span><i>+</i></summary>
+                <p>函数在点 x₀ 的导数定义为割线斜率的极限：f'(x₀) = lim(Δx→0) [f(x₀+Δx) − f(x₀)] / Δx。极限让人类第一次能够严格描述「瞬时变化」。</p>
+              </details>
+
+              <div class="plate-presets mono">
+                <button type="button" data-calc-preset="1a:wide">WIDE Δx</button>
+                <button type="button" data-calc-preset="1a:mid">APPROACH</button>
+                <button type="button" data-calc-preset="1a:limit">LOCK TANGENT</button>
+              </div>
+            </div>
+            <div class="plate-canvas-wrap">
+              <canvas class="la-canvas" id="canvas-plate-1a"></canvas>
+              <div class="canvas-caption mono">TEXTBOOK 01A · DRAG RED POINT Q TOWARD BLUE ANCHOR P</div>
+            </div>
+          </article>
+
+          <!-- PLATE 01B: REAL LIFE LIMIT -->
+          <article class="plate is-reallife" data-plate="01B" id="plate-el-1b">
+            <div class="plate-editorial">
+              <div>
+                <div class="plate-meta mono">
+                  <span class="plate-kind-tag plate-kind-reallife">REAL LIFE · 01B</span>
+                  <span>HIGHWAY SPEED TRAP</span>
+                </div>
+                <h2 class="plate-title serif">
+                  高速瞬间测速<br /><em>Radar Gate Limit</em>
+                </h2>
+              </div>
+
+              <div class="calibration-card" id="calib-card-1b">
+                <div class="calib-head mono">
+                  <span class="calib-tag">CALIBRATION 01B</span>
+                  <span class="calib-state" data-calib-state>AWAITING</span>
+                </div>
+                <p class="calib-prompt">
+                  车辆正全力加速驶过蓝线 <span class="mono">GATE 1</span>。向左拖动右侧<strong class="crimson-text">红线测速门 GATE 2</strong>，把区间测速时间窗 <span class="mono">Δt</span> 缩到 <strong>0.10s 以内</strong>，使红蓝两根车速指针重合。
+                </p>
+                <div class="calib-epiphany" data-calib-epiphany>
+                  <span class="mono klein-text">EPIPHANY · 仪表盘的本质就是极限</span>
+                  <p>两道龙门架隔很远只能算「区间均速」；当你把采样间隔缩到毫秒级，区间测速就变成了抓拍瞬时速度的激光雷达。</p>
+                </div>
+              </div>
+
+              <div class="plate-telemetry mono" id="telemetry-plate-1b">
+                <div class="tele-box">
+                  <span class="tele-label">GATE Δt</span>
+                  <span class="tele-val" data-field="dt">3.20 s</span>
+                </div>
+                <div class="tele-box">
+                  <span class="tele-label">INTERVAL AVG</span>
+                  <span class="tele-val crimson-text" data-field="avg">94.4 km/h</span>
+                </div>
+                <div class="tele-box">
+                  <span class="tele-label">TRUE SPEED</span>
+                  <span class="tele-val klein-text" data-field="true">64.4 km/h</span>
+                </div>
+              </div>
+
+              <details class="def-drawer">
+                <summary class="mono"><span>DEF. 现实映射注脚</span><i>+</i></summary>
+                <p>现实中不存在「0 秒内的位移除以 0 秒」，汽车轮速传感器与高速测速雷达都是用极小的 Δt（如 0.01s）逼近物理瞬时速度 v(t) = ds/dt。</p>
+              </details>
+
+              <div class="plate-presets mono">
+                <button type="button" data-calc-preset="1b:interval">3.4s INTERVAL</button>
+                <button type="button" data-calc-preset="1b:short">0.8s SHORT</button>
+                <button type="button" data-calc-preset="1b:radar">0.02s RADAR</button>
+              </div>
+            </div>
+            <div class="plate-canvas-wrap">
+              <canvas class="la-canvas" id="canvas-plate-1b"></canvas>
+              <div class="canvas-caption mono">REAL LIFE 01B · DRAG CRIMSON RADAR GATE 2 LEFT TOWARD GATE 1</div>
+            </div>
+          </article>
+
+          <!-- ==================== PAIR 02 · DERIVATIVE & EXTREMA ==================== -->
+          <!-- PLATE 02A: TEXTBOOK EXTREMA -->
+          <article class="plate" data-plate="02A" id="plate-el-2a">
+            <div class="plate-editorial">
+              <div>
+                <div class="plate-meta mono">
+                  <span class="plate-kind-tag plate-kind-textbook">TEXTBOOK · 02A</span>
+                  <span>DERIVATIVE &amp; EXTREMA</span>
+                </div>
+                <h2 class="plate-title serif">
+                  斜率归零处<br /><em>Zero Slope Extrema</em>
+                </h2>
+              </div>
+
+              <div class="calibration-card" id="calib-card-2a">
+                <div class="calib-head mono">
+                  <span class="calib-tag">CALIBRATION 02A</span>
+                  <span class="calib-state" data-calib-state>AWAITING</span>
+                </div>
+                <p class="calib-prompt">
+                  左右拖动右侧曲线上的探针，观察上方切线倾角与下方导数曲线 <span class="mono">f'(x)</span> 的联动，精准停在<strong>切线完全水平（f'(x) = 0）</strong>的山峰或谷底。
+                </p>
+                <div class="calib-epiphany" data-calib-epiphany>
+                  <span class="mono klein-text">EPIPHANY · 费马极值定理</span>
+                  <p>光滑曲线在到达最高点或最低点的那一瞬，必然既不上升也不下降——令导数等于 0，就能锁定一切极值候选点。</p>
+                </div>
+              </div>
+
+              <div class="plate-telemetry mono" id="telemetry-plate-2a">
+                <div class="tele-box">
+                  <span class="tele-label">POSITION x</span>
+                  <span class="tele-val" data-field="x">-0.15</span>
+                </div>
+                <div class="tele-box">
+                  <span class="tele-label">SLOPE f'(x)</span>
+                  <span class="tele-val crimson-text" data-field="slope">-0.91</span>
+                </div>
+                <div class="tele-box">
+                  <span class="tele-label">REGIME</span>
+                  <span class="tele-val" data-field="state">DESCENDING</span>
+                </div>
+              </div>
+
+              <details class="def-drawer">
+                <summary class="mono"><span>DEF. 数学注脚</span><i>+</i></summary>
+                <p>费马引理指出：若可导函数 f(x) 在内点 x* 取得局部极大或极小值，则必有 f'(x*) = 0。所有优化问题的起点都是寻找斜率归零处。</p>
+              </details>
+
+              <div class="plate-presets mono">
+                <button type="button" data-calc-preset="2a:climb">CLIMB</button>
+                <button type="button" data-calc-preset="2a:max">LOCAL MAX</button>
+                <button type="button" data-calc-preset="2a:min">LOCAL MIN</button>
+              </div>
+            </div>
+            <div class="plate-canvas-wrap">
+              <canvas class="la-canvas" id="canvas-plate-2a"></canvas>
+              <div class="canvas-caption mono">TEXTBOOK 02A · DRAG HORIZONTALLY TO FIND f'(x) = 0</div>
+            </div>
+          </article>
+
+          <!-- PLATE 02B: REAL LIFE CAN OPTIMIZATION -->
+          <article class="plate is-reallife" data-plate="02B" id="plate-el-2b">
+            <div class="plate-editorial">
+              <div>
+                <div class="plate-meta mono">
+                  <span class="plate-kind-tag plate-kind-reallife">REAL LIFE · 02B</span>
+                  <span>330mL ALUMINUM CAN CAD</span>
+                </div>
+                <h2 class="plate-title serif">
+                  最省铝的易拉罐<br /><em>Minimal Surface Can</em>
+                </h2>
+              </div>
+
+              <div class="calibration-card" id="calib-card-2b">
+                <div class="calib-head mono">
+                  <span class="calib-tag">CALIBRATION 02B</span>
+                  <span class="calib-state" data-calib-state>AWAITING</span>
+                </div>
+                <p class="calib-prompt">
+                  罐内容积死锁在 <strong>330 mL</strong>。拖动左侧圆柱半径卡尺（或右侧曲线点），将铝材表面积 <span class="mono">S(r)</span> 调至全局最低谷（<span class="mono">dS/dr = 0</span>）。
+                </p>
+                <div class="calib-epiphany" data-calib-epiphany>
+                  <span class="mono klein-text">EPIPHANY · 工业设计的微积分密码</span>
+                  <p>当高度恰好等于直径（h = 2r ≈ 7.49 cm）时铝皮消耗最少——全球每年数千亿只罐头都在省这几平方厘米的导数极值。</p>
+                </div>
+              </div>
+
+              <div class="plate-telemetry mono" id="telemetry-plate-2b">
+                <div class="tele-box">
+                  <span class="tele-label">RADIUS r</span>
+                  <span class="tele-val" data-field="r">2.35 cm</span>
+                </div>
+                <div class="tele-box">
+                  <span class="tele-label">ALUMINUM S</span>
+                  <span class="tele-val" data-field="area">315.5 cm²</span>
+                </div>
+                <div class="tele-box">
+                  <span class="tele-label">dS / dr</span>
+                  <span class="tele-val crimson-text" data-field="ds">-90.0</span>
+                </div>
+              </div>
+
+              <details class="def-drawer">
+                <summary class="mono"><span>DEF. 现实映射注脚</span><i>+</i></summary>
+                <p>定容积 V = πr²h 下，圆柱总表面积 S(r) = 2πr² + 2V/r。令 dS/dr = 4πr − 2V/r² = 0，解得 h = 2r；现实饮料罐还需兼顾顶盖更厚与握持手感而略偏修长。</p>
+              </details>
+
+              <div class="plate-presets mono">
+                <button type="button" data-calc-preset="2b:tall">SLIM PIPE</button>
+                <button type="button" data-calc-preset="2b:opt">OPTIMAL h=2r</button>
+                <button type="button" data-calc-preset="2b:flat">FLAT TIN</button>
+              </div>
+            </div>
+            <div class="plate-canvas-wrap">
+              <canvas class="la-canvas" id="canvas-plate-2b"></canvas>
+              <div class="canvas-caption mono">REAL LIFE 02B · DRAG CAN CALIPER OR S(r) CURVE TO MINIMIZE METAL</div>
+            </div>
+          </article>
+
+          <!-- ==================== PAIR 03 · RIEMANN INTEGRAL ==================== -->
+          <!-- PLATE 03A: TEXTBOOK RIEMANN INTEGRAL -->
+          <article class="plate" data-plate="03A" id="plate-el-3a">
+            <div class="plate-editorial">
+              <div>
+                <div class="plate-meta mono">
+                  <span class="plate-kind-tag plate-kind-textbook">TEXTBOOK · 03A</span>
+                  <span>RIEMANN SUM → INTEGRAL</span>
+                </div>
+                <h2 class="plate-title serif">
+                  化曲为直<br /><em>Riemann Partition</em>
+                </h2>
+              </div>
+
+              <div class="calibration-card" id="calib-card-3a">
+                <div class="calib-head mono">
+                  <span class="calib-tag">CALIBRATION 03A</span>
+                  <span class="calib-state" data-calib-state>AWAITING</span>
+                </div>
+                <p class="calib-prompt">
+                  在右侧画布向右滑动（或拖动下方切分滑块），将矩形薄片增加至 <strong>N ≥ 48 片</strong>，把锯齿误差压缩至 <strong>1% 以内</strong>。
+                </p>
+                <div class="calib-epiphany" data-calib-epiphany>
+                  <span class="mono klein-text">EPIPHANY · 积少成多的极限</span>
+                  <p>弯曲的世界没有现成面积公式，但只要切成足够细的直边薄片再全部加总，锯齿便彻底消融为精确的定积分。</p>
+                </div>
+              </div>
+
+              <div class="plate-slider-box mono">
+                <div class="plate-slider-head">
+                  <span>PARTITION SLICES (N)</span>
+                  <span class="klein-text">2 → 120</span>
+                </div>
+                <input id="riemann-n-slider" type="range" min="2" max="120" step="1" value="5" />
+              </div>
+
+              <div class="plate-telemetry mono" id="telemetry-plate-3a">
+                <div class="tele-box">
+                  <span class="tele-label">SLICES</span>
+                  <span class="tele-val" data-field="n">N = 5</span>
+                </div>
+                <div class="tele-box">
+                  <span class="tele-label">RIEMANN Σ</span>
+                  <span class="tele-val" data-field="sum">4.120</span>
+                </div>
+                <div class="tele-box">
+                  <span class="tele-label">ERROR</span>
+                  <span class="tele-val crimson-text" data-field="err">5.12%</span>
+                </div>
+              </div>
+
+              <details class="def-drawer">
+                <summary class="mono"><span>DEF. 数学注脚</span><i>+</i></summary>
+                <p>定积分 ∫[a,b] f(x)dx 定义为黎曼和 Σ f(xᵢ)Δx 在最大子区间宽度 Δx→0 时的极限，符号 ∫ 本质上就是拉丁文 Summa（求和）的拉长 S。</p>
+              </details>
+
+              <div class="plate-presets mono">
+                <button type="button" data-calc-preset="3a:coarse">N = 4</button>
+                <button type="button" data-calc-preset="3a:mid">N = 18</button>
+                <button type="button" data-calc-preset="3a:fine">N = 72</button>
+              </div>
+            </div>
+            <div class="plate-canvas-wrap">
+              <canvas class="la-canvas" id="canvas-plate-3a"></canvas>
+              <div class="canvas-caption mono">TEXTBOOK 03A · DRAG HORIZONTALLY TO SUBDIVIDE RECTANGLES</div>
+            </div>
+          </article>
+
+          <!-- PLATE 03B: REAL LIFE ODOMETER AREA -->
+          <article class="plate is-reallife" data-plate="03B" id="plate-el-3b">
+            <div class="plate-editorial">
+              <div>
+                <div class="plate-meta mono">
+                  <span class="plate-kind-tag plate-kind-reallife">REAL LIFE · 03B</span>
+                  <span>THROTTLE &amp; ODOMETER</span>
+                </div>
+                <h2 class="plate-title serif">
+                  速度面积即里程<br /><em>Velocity to Distance</em>
+                </h2>
+              </div>
+
+              <div class="calibration-card" id="calib-card-3b">
+                <div class="calib-head mono">
+                  <span class="calib-tag">CALIBRATION 03B</span>
+                  <span class="calib-state" data-calib-state>AWAITING</span>
+                </div>
+                <p class="calib-prompt">
+                  上下拖动上方速度曲线中的<strong>三个蓝色油门节点</strong>，观察下方赛道上的每段距离块随之伸缩，让 20 秒总里程精准停在 <strong>300 m 终点线</strong>（±10m）。
+                </p>
+                <div class="calib-epiphany" data-calib-epiphany>
+                  <span class="mono klein-text">EPIPHANY · 里程表在实时做积分</span>
+                  <p>即便速度每秒都在剧烈变化，只要把每 1 秒的「速度 × 时间」面积拼到一起，得到的就是车轮实打实滚过的总距离。</p>
+                </div>
+              </div>
+
+              <div class="plate-telemetry mono" id="telemetry-plate-3b">
+                <div class="tele-box">
+                  <span class="tele-label">ODOMETER</span>
+                  <span class="tele-val" data-field="dist">172 m</span>
+                </div>
+                <div class="tele-box">
+                  <span class="tele-label">PEAK SPEED</span>
+                  <span class="tele-val" data-field="peak">47 km/h</span>
+                </div>
+                <div class="tele-box">
+                  <span class="tele-label">TO 300m GATE</span>
+                  <span class="tele-val crimson-text" data-field="status">-128 m</span>
+                </div>
+              </div>
+
+              <details class="def-drawer">
+                <summary class="mono"><span>DEF. 现实映射注脚</span><i>+</i></summary>
+                <p>位移 s = ∫[0,T] v(t)dt。汽车 ECU、航空惯性导航（IMU）与智能手机计步器，都是通过高频累加「瞬时速率 × 采样周期」的黎曼和来还原真实轨迹。</p>
+              </details>
+
+              <div class="plate-presets mono">
+                <button type="button" data-calc-preset="3b:reset">CITY DRIVE</button>
+                <button type="button" data-calc-preset="3b:sprint">SPRINT</button>
+                <button type="button" data-calc-preset="3b:target300">CALIBRATE 300m</button>
+              </div>
+            </div>
+            <div class="plate-canvas-wrap">
+              <canvas class="la-canvas" id="canvas-plate-3b"></canvas>
+              <div class="canvas-caption mono">REAL LIFE 03B · DRAG BLUE THROTTLE KNOTS TO HIT 300m FINISH</div>
+            </div>
+          </article>
+
+          <!-- ==================== PAIR 04 · FUNDAMENTAL THEOREM ==================== -->
+          <!-- PLATE 04A: TEXTBOOK FTC -->
+          <article class="plate" data-plate="04A" id="plate-el-4a">
+            <div class="plate-editorial">
+              <div>
+                <div class="plate-meta mono">
+                  <span class="plate-kind-tag plate-kind-textbook">TEXTBOOK · 04A</span>
+                  <span>FUNDAMENTAL THEOREM</span>
+                </div>
+                <h2 class="plate-title serif">
+                  微积互为逆镜<br /><em>Rate Meets Total</em>
+                </h2>
+              </div>
+
+              <div class="calibration-card" id="calib-card-4a">
+                <div class="calib-head mono">
+                  <span class="calib-tag">CALIBRATION 04A</span>
+                  <span class="calib-state" data-calib-state>AWAITING</span>
+                </div>
+                <p class="calib-prompt">
+                  拖动右侧竖直扫描线 <span class="mono">x</span>：上方 <span class="mono">f(t)</span> 的高度决定下方累计面积 <span class="mono">A(x)</span> 的切线斜率。请找出<strong>累计面积达到最高峰的精确位置</strong>。
+                </p>
+                <div class="calib-epiphany" data-calib-epiphany>
+                  <span class="mono klein-text">EPIPHANY · 牛顿-莱布尼茨之桥</span>
+                  <p>面积的增长速度就是曲线本身的高度：A'(x) = f(x)。因此只要 f(x) 从正转负穿过零轴，累计面积便瞬间见顶。</p>
+                </div>
+              </div>
+
+              <div class="plate-telemetry mono" id="telemetry-plate-4a">
+                <div class="tele-box">
+                  <span class="tele-label">SCAN x</span>
+                  <span class="tele-val" data-field="x">1.10</span>
+                </div>
+                <div class="tele-box">
+                  <span class="tele-label">HEIGHT f(x)</span>
+                  <span class="tele-val" data-field="fx">+0.92</span>
+                </div>
+                <div class="tele-box">
+                  <span class="tele-label">AREA A(x)</span>
+                  <span class="tele-val klein-text" data-field="ax">+1.32</span>
+                </div>
+              </div>
+
+              <details class="def-drawer">
+                <summary class="mono"><span>DEF. 数学注脚</span><i>+</i></summary>
+                <p>微积分基本定理揭示了「切线斜率（微分）」与「曲边面积（积分）」互为逆运算：若 A(x) = ∫[0,x] f(t)dt，则 A'(x) = f(x)。</p>
+              </details>
+
+              <div class="plate-presets mono">
+                <button type="button" data-calc-preset="4a:start">GROWING</button>
+                <button type="button" data-calc-preset="4a:peak">ZERO CROSSING</button>
+                <button type="button" data-calc-preset="4a:drain">NEGATIVE ZONE</button>
+              </div>
+            </div>
+            <div class="plate-canvas-wrap">
+              <canvas class="la-canvas" id="canvas-plate-4a"></canvas>
+              <div class="canvas-caption mono">TEXTBOOK 04A · DRAG SCANLINE x TO MAXIMIZE ACCUMULATED AREA A(x)</div>
+            </div>
+          </article>
+
+          <!-- PLATE 04B: REAL LIFE STORM RESERVOIR -->
+          <article class="plate is-reallife" data-plate="04B" id="plate-el-4b">
+            <div class="plate-editorial">
+              <div>
+                <div class="plate-meta mono">
+                  <span class="plate-kind-tag plate-kind-reallife">REAL LIFE · 04B</span>
+                  <span>STORM RESERVOIR HYDROLOGY</span>
+                </div>
+                <h2 class="plate-title serif">
+                  暴雨与最高水位<br /><em>Inflow vs Flood Crest</em>
+                </h2>
+              </div>
+
+              <div class="calibration-card" id="calib-card-4b">
+                <div class="calib-head mono">
+                  <span class="calib-tag">CALIBRATION 04B</span>
+                  <span class="calib-state" data-calib-state>AWAITING</span>
+                </div>
+                <p class="calib-prompt">
+                  <strong>06:00</strong> 是暴雨入流最凶猛的时刻——但此时大坝水位最高吗？向右拖动时间探针，找出<strong>水库蓄水量真正触顶的洪峰时刻</strong>。
+                </p>
+                <div class="calib-epiphany" data-calib-epiphany>
+                  <span class="mono klein-text">EPIPHANY · 反直觉的水文真相</span>
+                  <p>雨势变小不代表水位下降——只要净入流 r(t) 仍大于 0，水库就在持续上涨！真正最危险的洪峰时刻恰在 12:00 净入流归零那一刻。</p>
+                </div>
+              </div>
+
+              <div class="plate-telemetry mono" id="telemetry-plate-4b">
+                <div class="tele-box">
+                  <span class="tele-label">STORM CLOCK</span>
+                  <span class="tele-val" data-field="hour">06:00</span>
+                </div>
+                <div class="tele-box">
+                  <span class="tele-label">NET INFLOW</span>
+                  <span class="tele-val" data-field="rate">+4.0 M/h</span>
+                </div>
+                <div class="tele-box">
+                  <span class="tele-label">STORAGE V(t)</span>
+                  <span class="tele-val klein-text" data-field="vol">47.3 M m³</span>
+                </div>
+              </div>
+
+              <details class="def-drawer">
+                <summary class="mono"><span>DEF. 现实映射注脚</span><i>+</i></summary>
+                <p>蓄水总量是净入流速率的积分 V(t) = V₀ + ∫ r(τ)dτ。同样的基本定理也统治着通胀率与物价、感染增速与累计患者、充放电电流与电池电量。</p>
+              </details>
+
+              <div class="plate-presets mono">
+                <button type="button" data-calc-preset="4b:rain">06:00 PEAK RAIN</button>
+                <button type="button" data-calc-preset="4b:peak">12:00 FLOOD PEAK</button>
+                <button type="button" data-calc-preset="4b:drain">18:00 DRAINING</button>
+              </div>
+            </div>
+            <div class="plate-canvas-wrap">
+              <canvas class="la-canvas" id="canvas-plate-4b"></canvas>
+              <div class="canvas-caption mono">REAL LIFE 04B · DRAG TIME CURSOR TO FIND TRUE RESERVOIR FLOOD PEAK</div>
+            </div>
+          </article>
+
+          <!-- ==================== PAIR 05 · TAYLOR SERIES ==================== -->
+          <!-- PLATE 05A: TEXTBOOK TAYLOR SERIES -->
+          <article class="plate" data-plate="05A" id="plate-el-5a">
+            <div class="plate-editorial">
+              <div>
+                <div class="plate-meta mono">
+                  <span class="plate-kind-tag plate-kind-textbook">TEXTBOOK · 05A</span>
+                  <span>TAYLOR POLYNOMIAL</span>
+                </div>
+                <h2 class="plate-title serif">
+                  多项式克隆万物<br /><em>Taylor Approximation</em>
+                </h2>
+              </div>
+
+              <div class="calibration-card" id="calib-card-5a">
+                <div class="calib-head mono">
+                  <span class="calib-tag">CALIBRATION 05A</span>
+                  <span class="calib-state" data-calib-state>AWAITING</span>
+                </div>
+                <p class="calib-prompt">
+                  仅用加减乘幂的多项式如何精准模拟 <span class="mono">sin(x)</span>？提高下方<strong>展开阶数 n</strong>（并可在画布上拖动展开中心 <span class="mono">x₀</span>），将窗口误差压至 <strong>0.03 以下</strong>。
+                </p>
+                <div class="calib-epiphany" data-calib-epiphany>
+                  <span class="mono klein-text">EPIPHANY · 用各阶导数编码未来</span>
+                  <p>只要在一点知道函数的值、斜率、曲率与高阶变化率，多项式就能把光滑曲线的局部形态一丝不差地复刻出来。</p>
+                </div>
+              </div>
+
+              <div class="plate-slider-box mono">
+                <div class="plate-slider-head">
+                  <span>TAYLOR ORDER (n)</span>
+                  <span class="klein-text">0 → 9</span>
+                </div>
+                <input id="taylor-order-slider" type="range" min="0" max="9" step="1" value="1" />
+              </div>
+
+              <div class="plate-telemetry mono" id="telemetry-plate-5a">
+                <div class="tele-box">
+                  <span class="tele-label">DEGREE</span>
+                  <span class="tele-val" data-field="order">ORDER n = 1</span>
+                </div>
+                <div class="tele-box">
+                  <span class="tele-label">WINDOW ERR</span>
+                  <span class="tele-val crimson-text" data-field="err">0.5708</span>
+                </div>
+                <div class="tele-box">
+                  <span class="tele-label">TARGET</span>
+                  <span class="tele-val klein-text">sin(x)</span>
+                </div>
+              </div>
+
+              <details class="def-drawer">
+                <summary class="mono"><span>DEF. 数学注脚</span><i>+</i></summary>
+                <p>泰勒级数 Tₙ(x) = Σ [f⁽ᵏ⁾(x₀)/k!] (x − x₀)ᵏ 通过逐阶匹配 0 阶位置、1 阶切线、2 阶曲率与更高阶导数，将复杂超越函数化为算术多项式。</p>
+              </details>
+
+              <div class="plate-presets mono">
+                <button type="button" data-calc-preset="5a:n1">n = 1 (LINE)</button>
+                <button type="button" data-calc-preset="5a:n3">n = 3 (CUBIC)</button>
+                <button type="button" data-calc-preset="5a:n7">n = 7 (LOCK)</button>
+              </div>
+            </div>
+            <div class="plate-canvas-wrap">
+              <canvas class="la-canvas" id="canvas-plate-5a"></canvas>
+              <div class="canvas-caption mono">TEXTBOOK 05A · RAISE ORDER n OR DRAG EXPANSION CENTER x₀</div>
+            </div>
+          </article>
+
+          <!-- PLATE 05B: REAL LIFE AUTONOMOUS S-CURVE LOOKAHEAD -->
+          <article class="plate is-reallife" data-plate="05B" id="plate-el-5b">
+            <div class="plate-editorial">
+              <div>
+                <div class="plate-meta mono">
+                  <span class="plate-kind-tag plate-kind-reallife">REAL LIFE · 05B</span>
+                  <span>AUTONOMOUS CURVE LOOKAHEAD</span>
+                </div>
+                <h2 class="plate-title serif">
+                  自动驾驶弯道预判<br /><em>Trajectory Lookahead</em>
+                </h2>
+              </div>
+
+              <div class="calibration-card" id="calib-card-5b">
+                <div class="calib-head mono">
+                  <span class="calib-tag">CALIBRATION 05B</span>
+                  <span class="calib-state" data-calib-state>AWAITING</span>
+                </div>
+                <p class="calib-prompt">
+                  1 阶切线预测会让车直接<strong>冲出 S 型弯道</strong>（红线越界）。切换下方控制器的<strong>泰勒预判阶数</strong>（可拖动车辆沿路移动），将前瞻光束安全锁回车道中心。
+                </p>
+                <div class="calib-epiphany" data-calib-epiphany>
+                  <span class="mono klein-text">EPIPHANY · 每一阶导数都救你一次</span>
+                  <p>1 阶只看当前朝向，2 阶加入弯道曲率，3–5 阶捕捉曲率变化率（加加速度 Jerk）——泰勒展开让算法提前看懂前方弯道。</p>
+                </div>
+              </div>
+
+              <div class="plate-telemetry mono" id="telemetry-plate-5b">
+                <div class="tele-box">
+                  <span class="tele-label">CONTROLLER</span>
+                  <span class="tele-val" data-field="order">ORDER 1</span>
+                </div>
+                <div class="tele-box">
+                  <span class="tele-label">DEVIATION</span>
+                  <span class="tele-val crimson-text" data-field="err">1.65 m</span>
+                </div>
+                <div class="tele-box">
+                  <span class="tele-label">LANE STATUS</span>
+                  <span class="tele-val crimson-text" data-field="status">OFF LANE</span>
+                </div>
+              </div>
+
+              <details class="def-drawer">
+                <summary class="mono"><span>DEF. 现实映射注脚</span><i>+</i></summary>
+                <p>现代自动驾驶路径规划（MPC）与芯片内部三角函数运算单元都依赖高阶多项式逼近：阶数越高，向前预测弯道轨迹的有效视距越远。</p>
+              </details>
+
+              <div class="plate-presets mono">
+                <button type="button" data-steer-order="1" class="btn-inline-klein">1ST TANGENT</button>
+                <button type="button" data-steer-order="2">2ND CURVATURE</button>
+                <button type="button" data-steer-order="3">3RD JERK</button>
+                <button type="button" data-steer-order="5">5TH LOCK</button>
+              </div>
+            </div>
+            <div class="plate-canvas-wrap">
+              <canvas class="la-canvas" id="canvas-plate-5b"></canvas>
+              <div class="canvas-caption mono">REAL LIFE 05B · SWITCH TAYLOR ORDER &amp; DRAG VEHICLE ALONG S-CURVE</div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Horizontal Museum Rail Progress (Clickable Chapter Jumpers) -->
+        <div class="gallery-rail">
+          <div class="rail-track"><div id="gallery-rail-fill" class="rail-fill"></div></div>
+          <div class="rail-labels mono">
+            <button type="button" class="rail-btn" data-rail-jump="0">01 LIMIT (A·B)</button>
+            <button type="button" class="rail-btn" data-rail-jump="2">02 EXTREMA (A·B)</button>
+            <button type="button" class="rail-btn" data-rail-jump="4">03 INTEGRAL (A·B)</button>
+            <button type="button" class="rail-btn" data-rail-jump="6">04 FTC (A·B)</button>
+            <button type="button" class="rail-btn" data-rail-jump="8">05 TAYLOR (A·B)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         ACT IV · VERTICAL RESOLUTION: FLUX LAB DUAL-LENS SANDBOX
+         ========================================================= -->
+    <section id="sandbox" class="sandbox">
+      <div class="sandbox-inner">
+        <div class="sandbox-header">
+          <div>
+            <span class="mono label-klein">04 / INTERACTIVE DUAL-LENS LABORATORY</span>
+            <h2 class="sandbox-title serif">Flux Lab · <em>自由微积分实验台</em></h2>
+          </div>
+          <p class="sandbox-sub">
+            同一条曲线，切换不同「现实滤镜」就是完全不同的物理世界。直接拖动画布中的蓝点 <span class="mono">x</span> 或积分边界 <span class="mono">[a, b]</span>，实时观察函数、导数与积分的同频共舞。
+          </p>
+        </div>
+
+        <div class="sandbox-grid">
+          <div class="sandbox-stage">
+            <canvas id="flux-lab-canvas" class="la-canvas"></canvas>
+            <div class="sandbox-overlay-badge mono">
+              <span id="lab-overlay-badge">x = 0.65 · [-1.2, 1.6] · PURE GEOMETRY</span>
+            </div>
+          </div>
+
+          <aside class="sandbox-deck">
+            <div class="deck-section">
+              <div class="deck-label mono">INTERPRETATION LENS (TEXTBOOK ↔ REAL LIFE)</div>
+              <div class="lens-grid mono">
+                <button type="button" data-lab-lens="geometry" class="is-active">GEOMETRY</button>
+                <button type="button" data-lab-lens="kinematics">MOTION</button>
+                <button type="button" data-lab-lens="power">ENERGY</button>
+              </div>
+            </div>
+
+            <div class="deck-section">
+              <div class="deck-label mono">CURATED CURVES</div>
+              <div class="preset-grid mono">
+                <button type="button" data-lab-func="wave" class="is-active">HARMONIC</button>
+                <button type="button" data-lab-func="cubic">CUBIC</button>
+                <button type="button" data-lab-func="gaussian">GAUSSIAN</button>
+                <button type="button" data-lab-func="pulse">DAMPED PULSE</button>
+              </div>
+            </div>
+
+            <div class="deck-section">
+              <div class="deck-label mono">PROBE SCANNER x ∈ [-3.4, +3.4]</div>
+              <div class="timeline-controls">
+                <button id="lab-sweep-btn" type="button" class="btn-klein mono">SWEEP x →</button>
+                <input id="lab-x-slider" type="range" min="-3.4" max="3.4" step="0.02" value="0.65" />
+              </div>
+            </div>
+
+            <div class="deck-section">
+              <div class="deck-label mono">ANALYTICAL LAYERS</div>
+              <div class="toggle-row mono">
+                <label><input id="toggle-lab-tangent" type="checkbox" checked /> Tangent Line</label>
+                <label><input id="toggle-lab-deriv" type="checkbox" checked /> Derivative f'(x)</label>
+                <label><input id="toggle-lab-area" type="checkbox" checked /> Integral Area</label>
+              </div>
+            </div>
+
+            <div class="deck-telemetry mono">
+              <div id="lab-tele-f"><span>f(x)</span><strong class="klein-text">+0.70</strong></div>
+              <div id="lab-tele-df"><span>f'(x) SLOPE</span><strong class="crimson-text">+0.12</strong></div>
+              <div id="lab-tele-int"><span>∫ f(t)dt AREA</span><strong class="klein-text">+0.68</strong></div>
+              <div id="lab-tele-win"><span>WINDOW [a, b]</span><strong>[-1.2, 1.6]</strong></div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         ACT V · DARK CONTRAST PAVILION: DIFFERENTIAL EQUATIONS PHASE FLOW
+         ========================================================= -->
+    <section id="phase-flow" class="fourier-pavilion">
+      <div class="fourier-inner">
+        <div class="fourier-header">
+          <div>
+            <span class="mono label-klein-bright">05 / DIFFERENTIAL EQUATIONS · DYNAMICAL REALITY</span>
+            <h2 class="fourier-title serif">
+              宇宙的流场 · <em>Phase Flow</em>
+            </h2>
+          </div>
+          <p class="fourier-sub">
+            牛顿发现的真正秘密不是「某条孤立曲线」，而是<strong>微分方程</strong>：自然律只写下每一处的瞬时变化方向，宇宙便沿着流场自动走出轨迹。<strong>点击或拖动右侧黑色相空间，释放新的初始态粒子。</strong>
+          </p>
+        </div>
+
+        <div class="fourier-grid">
+          <aside class="fourier-deck">
+            <div class="deck-section">
+              <div class="deck-label mono">REAL-WORLD DYNAMICAL SYSTEMS</div>
+              <div class="fourier-presets mono">
+                <button type="button" data-phase-system="pendulum" class="is-active">DAMPED PENDULUM</button>
+                <button type="button" data-phase-system="vanderpol">HEARTBEAT CYCLE</button>
+                <button type="button" data-phase-system="lotka">PREDATOR-PREY</button>
+                <button type="button" data-phase-system="saddle">SADDLE WATERSHED</button>
+              </div>
+            </div>
+
+            <div class="deck-section">
+              <div class="deck-label mono" id="phase-param-label">DAMPING μ</div>
+              <div class="fourier-slider-row mono">
+                <input id="phase-param" type="range" min="0" max="1.4" step="0.02" value="0.35" />
+                <strong id="phase-param-val" class="klein-bright-text">0.35</strong>
+              </div>
+            </div>
+
+            <div class="deck-section">
+              <div class="deck-label mono">FLOW VELOCITY</div>
+              <div class="fourier-slider-row mono">
+                <input id="phase-speed" type="range" min="0.2" max="2.4" step="0.1" value="1.0" />
+                <strong id="phase-speed-val">1.0×</strong>
+              </div>
+            </div>
+
+            <div class="fourier-hint mono">
+              <span id="phase-eq-display">θ'' + μ·θ' + sin(θ) = 0</span>
+              <p>在右侧流场任意点击释放白色观测粒子——看不同起点如何被阻尼吸引至静止、锁定在心跳极限环，或在鞍点分水岭上分道扬镳。</p>
+              <button id="btn-phase-reset" type="button" class="btn-top mono" style="margin-top:12px;width:100%;">RESET PHASE FIELD</button>
+            </div>
+          </aside>
+
+          <div class="fourier-stage">
+            <canvas id="phase-canvas" class="fourier-canvas"></canvas>
+            <div class="fourier-badge mono">CLICK OR DRAG TO SEED PHASE TRAJECTORIES · RK4 INTEGRATOR</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         COLOPHON FOOTER
+         ========================================================= -->
+    <footer class="colophon">
+      <div class="colophon-inner">
+        <div class="colophon-top">
+          <div>
+            <p class="mono label-klein">EIGEN // GALLERY · MATHEMATICAL MONOGRAPH</p>
+            <h2 class="serif colophon-title">
+              万物都在流动，<br /><em>微积分听见了它的节拍。</em>
+            </h2>
+          </div>
+          <button type="button" class="btn-top mono" data-scroll-to="#hero">
+            BACK TO TOP ↑
+          </button>
+        </div>
+        <div class="colophon-volumes mono">
+          <a href="./index.html" class="vol-item">
+            <span>VOL. 01</span>
+            <strong>LINEAR ALGEBRA</strong>
+            <em>VISIT EXHIBITION →</em>
+          </a>
+          <a href="./index.html#fourier" class="vol-item">
+            <span>VOL. 02</span>
+            <strong>FOURIER HARMONICS</strong>
+            <em>VISIT EXHIBITION →</em>
+          </a>
+          <a href="./calculus.html" class="vol-item active">
+            <span>VOL. 03</span>
+            <strong>CALCULUS &amp; FLOW</strong>
+            <em>NOW EXHIBITING (1:1)</em>
+          </a>
+          <div class="vol-item">
+            <span>VOL. 04</span>
+            <strong>MANIFOLDS &amp; TOPOLOGY</strong>
+            <em>UPCOMING</em>
+          </div>
+        </div>
+        <div class="colophon-bottom mono">
+          <span>EIGEN // GALLERY — ZERO-DEPENDENCY VANILLA ES MODULES · WEBGL + CANVAS 2D</span>
+          <span>120FPS DAMPED SCROLL · TEXTBOOK 1:1 REAL LIFE CURATION</span>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <script type="module" src="./src/calculusApp.js"></script>
+</body>
+</html>

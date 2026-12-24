@@ -1,0 +1,215 @@
+/* ==========================================================================
+   EIGEN // GALLERY · VOL. 03 CALCULUS & FLOW — Addendum Stylesheet
+   Layers cleanly onto styles/gallery.css while enforcing 120fps & color rules
+   ========================================================================== */
+
+/* 10-Plate 1:1 Twin Corridor Runway */
+.calculus-page .gallery-runway {
+  height: 1020vh;
+}
+
+.calculus-page #calculus-hero-canvas {
+  width: min(700px, 86vw);
+  height: min(680px, 78vh);
+  display: block;
+}
+
+/* 1:1 Ratio Telemetry Pill in Corridor Header */
+.ratio-pill {
+  padding: 3px 9px;
+  border: 1px solid rgba(0, 47, 167, 0.28);
+  background: rgba(0, 47, 167, 0.06);
+  color: var(--klein);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+}
+
+/* Grouped 1:1 Discovery Pips: [A B] | [A B] | ... */
+.pip-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding-right: 6px;
+  margin-right: 2px;
+  border-right: 1px solid var(--line-light);
+}
+
+.pip-pair:last-child {
+  border-right: none;
+  padding-right: 0;
+  margin-right: 0;
+}
+
+.pip.pip-life {
+  border-radius: 50%;
+}
+
+/* Strict 1:1 Architectural Badge Differentiation: Textbook vs Real Life */
+.plate-kind-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+}
+
+.plate-kind-textbook {
+  border: 1px solid var(--ink);
+  color: var(--ink);
+  background: transparent;
+}
+
+.plate-kind-reallife {
+  border: 1px solid var(--klein);
+  background: var(--klein);
+  color: #ffffff;
+}
+
+/* Subtle Real-Life Twin Architectural Border Accent (still pure Alabaster + Klein) */
+.plate.is-reallife {
+  border-top: 2px solid var(--klein);
+}
+
+.plate.is-reallife .plate-canvas-wrap {
+  background: #f6f8fc;
+}
+
+/* Compact inline range control inside plate editorial */
+.plate-slider-box {
+  padding: 10px 12px;
+  border: 1px solid var(--line-light);
+  background: rgba(243, 244, 246, 0.72);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.plate-slider-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  color: var(--ink-muted);
+}
+
+.plate-slider-box input[type="range"] {
+  width: 100%;
+  accent-color: var(--klein);
+  cursor: pointer;
+}
+
+/* Clickable Chapter Quick-Jump Buttons on Bottom Rail */
+.rail-labels .rail-btn {
+  background: none;
+  border: none;
+  padding: 2px 4px;
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.rail-labels .rail-btn:hover {
+  color: var(--klein);
+}
+
+/* Flux Lab & Phase Flow Active Toggle Chips */
+.preset-grid button.is-active {
+  border-color: var(--klein);
+  background: var(--klein);
+  color: #ffffff;
+}
+
+.lens-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.lens-grid button {
+  padding: 9px 6px;
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  border: 1px solid var(--line-light);
+  background: #ffffff;
+  color: var(--ink);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.lens-grid button:hover,
+.lens-grid button.is-active {
+  border-color: var(--klein);
+  background: var(--klein);
+  color: #ffffff;
+}
+
+.fourier-presets button.is-active {
+  border-color: var(--klein-bright);
+  background: var(--klein);
+  color: #ffffff;
+}
+
+/* Curtain Menu Volume Switcher */
+.curtain-vol-switch {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.curtain-vol-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 1px solid var(--line-dark);
+  color: var(--ink-light-muted);
+  text-decoration: none;
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  transition: all 0.25s ease;
+}
+
+.curtain-vol-link:hover,
+.curtain-vol-link.is-current {
+  border-color: var(--klein-bright);
+  color: #ffffff;
+  background: rgba(0, 47, 167, 0.35);
+}
+
+/* Clickable Colophon Volume Cards */
+a.vol-item {
+  text-decoration: none;
+  color: inherit;
+  transition: background 0.25s ease, opacity 0.25s ease;
+}
+
+a.vol-item:hover {
+  opacity: 1;
+  background: rgba(0, 47, 167, 0.32);
+}
+
+/* Prevent curtain menu overflow from ever peeking into hero on narrow screens */
+.calculus-page .curtain-menu {
+  overflow-y: auto;
+  opacity: 0;
+  visibility: hidden;
+  transition: transform 0.72s cubic-bezier(0.76, 0, 0.24, 1), opacity 0.35s ease, visibility 0s linear 0.72s;
+}
+
+.calculus-page .curtain-menu.is-open {
+  opacity: 1;
+  visibility: visible;
+  transition: transform 0.72s cubic-bezier(0.76, 0, 0.24, 1), opacity 0.35s ease, visibility 0s linear 0s;
+}
+
+@media (max-width: 680px) {
+  .ratio-pill,
+  .calculus-page .hero-corner.top-right {
+    display: none;
+  }
+}
