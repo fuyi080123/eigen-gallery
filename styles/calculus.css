@@ -11,6 +11,7 @@
 .calculus-page #calculus-hero-canvas {
   width: min(700px, 86vw);
   height: min(680px, 78vh);
+  height: min(680px, 78dvh);
   display: block;
 }
 
@@ -207,9 +208,38 @@ a.vol-item:hover {
   transition: transform 0.72s cubic-bezier(0.76, 0, 0.24, 1), opacity 0.35s ease, visibility 0s linear 0s;
 }
 
-@media (max-width: 680px) {
+@media (max-width: 1023px) {
+  .calculus-page .gallery-runway {
+    height: auto !important;
+  }
+}
+
+@media (max-width: 767px) {
   .ratio-pill,
   .calculus-page .hero-corner.top-right {
     display: none;
+  }
+
+  .calculus-page #calculus-hero-canvas {
+    width: min(390px, 90vw);
+    height: min(380px, 50dvh);
+  }
+
+  .lens-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .lens-grid button {
+    min-height: 42px;
+    font-size: 10px;
+  }
+
+  .pip-pair {
+    padding-right: 4px;
+    margin-right: 1px;
+  }
+
+  .plate-slider-box input[type="range"] {
+    min-height: 30px;
   }
 }

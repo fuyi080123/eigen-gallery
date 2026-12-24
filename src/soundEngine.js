@@ -40,6 +40,13 @@ export class SoundEngine {
     this.celloReverb = null;
     this.celloTimer = null;
     this.chordIndex = 0;
+
+    // Auto-resume suspended Web Audio on iOS/iPadOS when returning from background
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && this.enabled && this.ctx?.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+    });
   }
 
   // Perceptual loudness curve: 0.60 maps cleanly to ~1.0x reference gain,

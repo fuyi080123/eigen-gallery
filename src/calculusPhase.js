@@ -1,3 +1,5 @@
+import { createPenGuard, onStableResize } from './viewportUtils.js';
+
 /**
  * ACT V · Dark Contrast Pavilion: Differential Equations & Phase Flow Engine
  * Renders real-world dynamical systems as luminous Klein-Blue & Ice-Silver
@@ -94,7 +96,7 @@ export class CalculusPhaseCanvas {
     this.resize();
     this.loadSystem('pendulum');
     this.bindPointer();
-    window.addEventListener('resize', () => this.resize(), { passive: true });
+    onStableResize(() => this.resize());
   }
 
   resize() {
@@ -183,6 +185,7 @@ export class CalculusPhaseCanvas {
   }
 
   bindPointer() {
+    const penGuard = createPenGuard();
     const getPos = (e) => {
       const rect = this.canvas.getBoundingClientRect();
       return [e.clientX - rect.left, e.clientY - rect.top];
@@ -197,6 +200,7 @@ export class CalculusPhaseCanvas {
     };
 
     this.canvas.addEventListener('pointerdown', (e) => {
+      if (penGuard.shouldIgnore(e)) return;
       this.isDrawing = true;
       this.canvas.setPointerCapture(e.pointerId);
       lastSpawn = performance.now();
@@ -204,9 +208,10 @@ export class CalculusPhaseCanvas {
     });
 
     this.canvas.addEventListener('pointermove', (e) => {
+      if (penGuard.shouldIgnore(e)) return;
       if (!this.isDrawing) return;
       const now = performance.now();
-      if (now - lastSpawn > 95) {
+      if (now - lastSpawn > (e.pointerType === 'pen' ? 65 : 95)) {
         lastSpawn = now;
         dropAt(e);
       }

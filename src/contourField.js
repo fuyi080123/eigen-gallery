@@ -1,3 +1,5 @@
+import { getWebGLDpr, onStableResize } from './viewportUtils.js';
+
 /**
  * Pure GPU WebGL Topographic Simplex Noise Contour Field + Architectural Geometry
  * Uses hardware derivatives (fwidth) for razor-sharp, mathematically smooth iso-contours
@@ -148,10 +150,11 @@ export class ContourField {
     }
 
     this.resize();
-    window.addEventListener('resize', () => this.resize(), { passive: true });
+    onStableResize(() => this.resize());
     window.addEventListener(
       'pointermove',
       (e) => {
+        if (e.pointerType === 'touch') return;
         this.mouseX = e.clientX / Math.max(1, window.innerWidth);
         this.mouseY = e.clientY / Math.max(1, window.innerHeight);
       },
@@ -207,8 +210,8 @@ export class ContourField {
   }
 
   resize() {
-    // 1x CSS resolution is plenty crisp for subtle background contours and keeps fill-rate tiny
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    // Desktop keeps 1.5x cap; mobile caps at 1.05x to cut 3x Retina fragment fill-rate by ~65%
+    const dpr = getWebGLDpr(1.5, 1.05);
     this.width = Math.max(1, Math.floor(window.innerWidth * dpr));
     this.height = Math.max(1, Math.floor(window.innerHeight * dpr));
     this.canvas.width = this.width;

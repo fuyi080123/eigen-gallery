@@ -18,6 +18,7 @@ import {
 } from './calculusRealLife.js';
 import { CalculusLabCanvas } from './calculusLab.js';
 import { CalculusPhaseCanvas } from './calculusPhase.js';
+import { getGalleryLayoutMode, isCoarsePointer, onStableResize } from './viewportUtils.js';
 
 // =========================================================================
 // 1. Opening Museum Curtain Preloader (VOL. 03)
@@ -62,7 +63,9 @@ const calculusHero = new CalculusHero(document.getElementById('calculus-hero-can
 const soundEngine = new SoundEngine();
 
 // Audio Toggle Pill & Master Volume Fader (shared localStorage key)
+const audioControl = document.getElementById('audio-control');
 const audioBtn = document.getElementById('audio-toggle');
+const audioLevelTrigger = document.getElementById('audio-level-trigger');
 const audioLabel = document.getElementById('audio-label');
 const audioVolSlider = document.getElementById('audio-volume');
 const audioVolVal = document.getElementById('audio-vol-val');
@@ -71,12 +74,27 @@ if (audioVolSlider) {
   const initPct = Math.round(soundEngine.getVolume() * 100);
   audioVolSlider.value = String(initPct);
   if (audioVolVal) audioVolVal.textContent = `${initPct}%`;
+  if (audioLevelTrigger) audioLevelTrigger.textContent = `${initPct}%`;
   audioVolSlider.addEventListener('input', () => {
     const pct = parseInt(audioVolSlider.value, 10);
     soundEngine.setVolume(pct / 100);
     if (audioVolVal) audioVolVal.textContent = `${pct}%`;
+    if (audioLevelTrigger) audioLevelTrigger.textContent = `${pct}%`;
   });
 }
+
+audioLevelTrigger?.addEventListener('click', (e) => {
+  e.stopPropagation();
+  const isOpen = audioControl?.classList.toggle('is-open') ?? false;
+  audioLevelTrigger.setAttribute('aria-expanded', String(isOpen));
+});
+
+document.addEventListener('pointerdown', (e) => {
+  if (audioControl?.classList.contains('is-open') && !audioControl.contains(e.target)) {
+    audioControl.classList.remove('is-open');
+    audioLevelTrigger?.setAttribute('aria-expanded', 'false');
+  }
+});
 
 audioBtn?.addEventListener('click', () => {
   const on = soundEngine.toggle();
@@ -548,6 +566,9 @@ const galleryRailFill = document.getElementById('gallery-rail-fill');
 const galleryIndicator = document.getElementById('gallery-plate-indicator');
 const sandboxEl = document.getElementById('sandbox');
 const phaseEl = document.getElementById('phase-flow');
+const plateEls = Array.from(document.querySelectorAll('#gallery-track .plate'));
+const railPrevBtn = document.getElementById('rail-prev');
+const railNextBtn = document.getElementById('rail-next');
 
 const PLATE_LABELS = [
   '01A / TEXTBOOK · LIMIT',
@@ -563,6 +584,7 @@ const PLATE_LABELS = [
 ];
 
 const metrics = {
+  mode: getGalleryLayoutMode(),
   winW: window.innerWidth,
   winH: window.innerHeight,
   manTop: 0,
@@ -571,34 +593,10 @@ const metrics = {
   maxTranslate: 0,
   sandTop: 0,
   phaseTop: 0,
+  plateTops: [],
 };
 
-function cacheLayoutMetrics() {
-  metrics.winW = window.innerWidth;
-  metrics.winH = window.innerHeight;
-  metrics.manTop = manifestoEl.offsetTop - 90;
-  metrics.runwayTop = galleryRunway.offsetTop;
-  metrics.runwayScrollable = Math.max(1, galleryRunway.offsetHeight - metrics.winH);
-  metrics.maxTranslate = Math.max(0, galleryTrack.scrollWidth - metrics.winW + 48);
-  metrics.sandTop = sandboxEl.offsetTop - 120;
-  metrics.phaseTop = phaseEl.offsetTop - 100;
-  scrollEngine.updateBounds();
-}
-
-cacheLayoutMetrics();
-window.addEventListener('resize', cacheLayoutMetrics, { passive: true });
-window.addEventListener('load', cacheLayoutMetrics, { passive: true });
-
-// Clickable bottom rail chapter shortcuts (jump straight to any 1:1 concept pair!)
-document.querySelectorAll('[data-rail-jump]').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    const idx = parseInt(btn.getAttribute('data-rail-jump'), 10);
-    const frac = idx / 9;
-    const destY = metrics.runwayTop + frac * metrics.runwayScrollable;
-    scrollEngine.scrollTo(destY);
-  });
-});
-
+let snapPlateIdx = 0;
 let horizontalX = 0;
 let lastSectionText = '';
 let lastAxisText = '';
@@ -606,6 +604,81 @@ let lastPlateText = '';
 let lastVelText = '';
 let lastProgText = '';
 let lastIsDark = false;
+
+function updateSnapFromTrack() {
+  if (metrics.mode !== 'snap' || !galleryTrack) return;
+  const maxLeft = Math.max(1, galleryTrack.scrollWidth - galleryTrack.clientWidth);
+  const snapProg = Math.max(0, Math.min(1, galleryTrack.scrollLeft / maxLeft));
+  snapPlateIdx = Math.min(9, Math.max(0, Math.round(snapProg * 9)));
+  galleryRailFill.style.transform = `scaleX(${snapProg.toFixed(4)})`;
+  const plateText = PLATE_LABELS[snapPlateIdx];
+  if (plateText !== lastPlateText) {
+    galleryIndicator.textContent = plateText;
+    lastPlateText = plateText;
+  }
+}
+
+galleryTrack?.addEventListener('scroll', updateSnapFromTrack, { passive: true });
+
+function jumpToPlate(idx) {
+  const clamped = Math.max(0, Math.min(plateEls.length - 1, idx));
+  if (metrics.mode === 'pinned') {
+    const frac = clamped / Math.max(1, plateEls.length - 1);
+    scrollEngine.scrollTo(metrics.runwayTop + frac * metrics.runwayScrollable);
+  } else if (metrics.mode === 'snap') {
+    const target = plateEls[clamped];
+    if (target && galleryTrack) {
+      const left = target.offsetLeft - (galleryTrack.clientWidth - target.offsetWidth) * 0.5;
+      galleryTrack.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
+    }
+  } else {
+    const target = plateEls[clamped];
+    if (target) {
+      const destY = target.getBoundingClientRect().top + (window.scrollY || 0) - 118;
+      scrollEngine.scrollTo(destY);
+    }
+  }
+}
+
+function cacheLayoutMetrics() {
+  const prevMode = metrics.mode;
+  metrics.mode = getGalleryLayoutMode();
+  metrics.winW = window.innerWidth;
+  metrics.winH = window.innerHeight;
+  if (metrics.mode !== 'pinned' && galleryTrack) {
+    galleryTrack.style.transform = '';
+  }
+  metrics.manTop = manifestoEl.offsetTop - 90;
+  metrics.runwayTop = galleryRunway.offsetTop;
+  metrics.runwayScrollable = Math.max(1, galleryRunway.offsetHeight - metrics.winH);
+  metrics.maxTranslate = Math.max(0, galleryTrack.scrollWidth - metrics.winW + 48);
+  metrics.sandTop = sandboxEl.offsetTop - 120;
+  metrics.phaseTop = phaseEl.offsetTop - 100;
+  const baseScroll = window.scrollY || 0;
+  metrics.plateTops = plateEls.map((el) => el.getBoundingClientRect().top + baseScroll);
+  if (metrics.mode === 'snap') updateSnapFromTrack();
+  if (prevMode !== metrics.mode) {
+    plateCanvases.forEach((c) => c.resize());
+    fluxLab?.resize();
+    phaseCanvas?.resize();
+  }
+  scrollEngine.updateBounds();
+}
+
+cacheLayoutMetrics();
+onStableResize(cacheLayoutMetrics);
+window.addEventListener('load', cacheLayoutMetrics, { passive: true });
+
+// Clickable bottom rail chapter shortcuts (jump straight to any 1:1 concept pair!)
+document.querySelectorAll('[data-rail-jump]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const idx = parseInt(btn.getAttribute('data-rail-jump'), 10);
+    if (!Number.isNaN(idx)) jumpToPlate(idx);
+  });
+});
+
+railPrevBtn?.addEventListener('click', () => jumpToPlate(snapPlateIdx - 1));
+railNextBtn?.addEventListener('click', () => jumpToPlate(snapPlateIdx + 1));
 
 scrollEngine.onUpdate(({ scrollY, velocity, progress, dt }) => {
   contourField.setScrollState(scrollY, velocity);
@@ -625,24 +698,42 @@ scrollEngine.onUpdate(({ scrollY, velocity, progress, dt }) => {
   }
   hudProgBar.style.transform = `scaleX(${progress.toFixed(4)})`;
 
-  // Horizontal Corridor Transform
-  const rawHoriz = (scrollY - metrics.runwayTop) / metrics.runwayScrollable;
-  const horiz = Math.max(0, Math.min(1, rawHoriz));
-  const inCorridor = rawHoriz > 0 && rawHoriz < 1;
+  // Three-Tier Corridor Progression
+  let plateIdx = snapPlateIdx;
+  if (metrics.mode === 'pinned') {
+    const rawHoriz = (scrollY - metrics.runwayTop) / metrics.runwayScrollable;
+    const horiz = Math.max(0, Math.min(1, rawHoriz));
+    const inCorridor = rawHoriz > 0 && rawHoriz < 1;
 
-  const targetX = horiz * metrics.maxTranslate;
-  horizontalX += (targetX - horizontalX) * (1 - Math.exp(-16 * dt));
-  const skew = inCorridor ? Math.max(-1.6, Math.min(1.6, velocity / 2400)) : 0;
+    const targetX = horiz * metrics.maxTranslate;
+    horizontalX += (targetX - horizontalX) * (1 - Math.exp(-16 * dt));
+    const skew = inCorridor && !isCoarsePointer() ? Math.max(-1.6, Math.min(1.6, velocity / 2400)) : 0;
 
-  galleryTrack.style.transform = `translate3d(${(-horizontalX).toFixed(2)}px, 0, 0) skewX(${skew.toFixed(2)}deg)`;
-  galleryRailFill.style.transform = `scaleX(${horiz.toFixed(4)})`;
+    galleryTrack.style.transform = `translate3d(${(-horizontalX).toFixed(2)}px, 0, 0) skewX(${skew.toFixed(2)}deg)`;
+    galleryRailFill.style.transform = `scaleX(${horiz.toFixed(4)})`;
 
-  const plateIdx = Math.min(9, Math.floor(horiz * 10));
-  const plateText = PLATE_LABELS[plateIdx];
-  if (plateText !== lastPlateText) {
-    galleryIndicator.textContent = plateText;
-    lastPlateText = plateText;
+    plateIdx = Math.min(9, Math.floor(horiz * 10));
+    const plateText = PLATE_LABELS[plateIdx];
+    if (plateText !== lastPlateText) {
+      galleryIndicator.textContent = plateText;
+      lastPlateText = plateText;
+    }
+  } else if (metrics.mode === 'vertical') {
+    const probeY = scrollY + metrics.winH * 0.36;
+    let found = 0;
+    for (let i = 0; i < metrics.plateTops.length; i++) {
+      if (probeY >= metrics.plateTops[i]) found = i;
+    }
+    plateIdx = found;
+    const vProg = plateIdx / Math.max(1, metrics.plateTops.length - 1);
+    galleryRailFill.style.transform = `scaleX(${vProg.toFixed(4)})`;
+    const plateText = PLATE_LABELS[plateIdx];
+    if (plateText !== lastPlateText) {
+      galleryIndicator.textContent = plateText;
+      lastPlateText = plateText;
+    }
   }
+  const plateText = PLATE_LABELS[plateIdx];
 
   // Dark / Light HUD Adaptation
   const isDarkBand = (scrollY >= metrics.manTop && scrollY < metrics.runwayTop - 40) || scrollY >= metrics.phaseTop;
@@ -660,7 +751,7 @@ scrollEngine.onUpdate(({ scrollY, velocity, progress, dt }) => {
     nextAxis = 'AXIS: Y ↓';
   } else if (scrollY < metrics.sandTop) {
     nextSection = `03 / EXHIBITION (${plateText.slice(0, 3)})`;
-    nextAxis = 'AXIS: X →';
+    nextAxis = metrics.mode === 'pinned' ? 'AXIS: X →' : metrics.mode === 'snap' ? 'AXIS: X ↔' : 'AXIS: Y ↓';
   } else if (scrollY < metrics.phaseTop) {
     nextSection = '04 / FLUX LAB';
     nextAxis = 'AXIS: Y ↓';

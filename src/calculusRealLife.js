@@ -1,3 +1,5 @@
+import { createPenGuard, getHitRadius, onStableResize } from './viewportUtils.js';
+
 /**
  * VOL. 03 · REAL-LIFE TWIN PLATES (01B – 05B) — 1:1 Physical Blueprint Mirrors
  * Pure Swiss architectural blueprint aesthetic (Klein Blue #002FA7, Crimson #C42847,
@@ -31,11 +33,13 @@ class BaseTwinCanvas {
     this.height = 0;
     this.dpr = Math.min(window.devicePixelRatio || 1, 2);
     this.lastSnapKey = '';
+    this.penGuard = createPenGuard();
   }
 
-  initSizeAndResize() {
+  initSizeAndResize(allowPanY = true) {
+    if (allowPanY) this.canvas.classList.add('is-pan-y');
     this.resize();
-    window.addEventListener('resize', () => this.resize(), { passive: true });
+    onStableResize(() => this.resize());
   }
 
   resize() {
@@ -112,7 +116,7 @@ export class HighwaySpeedTrapCanvas extends BaseTwinCanvas {
     this.targetDt = this.dtWindow;
     this.dragging = false;
 
-    this.initSizeAndResize();
+    this.initSizeAndResize(true);
     this.bindPointer();
     this.emitState();
   }
@@ -381,7 +385,7 @@ export class CanOptimizationCanvas extends BaseTwinCanvas {
     this.rMax = 6.2;
     this.dragging = false;
 
-    this.initSizeAndResize();
+    this.initSizeAndResize(true);
     this.bindPointer();
     this.emitState();
   }
@@ -619,7 +623,7 @@ export class OdometerAreaCanvas extends BaseTwinCanvas {
     this.targetDist = 300; // Optical finish target: 300 meters!
     this.draggingKnot = -1;
 
-    this.initSizeAndResize();
+    this.initSizeAndResize(false); // 2D vertical throttle-node sculpting needs full touch capture
     this.bindPointer();
     this.emitState();
   }
@@ -707,8 +711,9 @@ export class OdometerAreaCanvas extends BaseTwinCanvas {
     };
 
     this.canvas.addEventListener('pointerdown', (e) => {
+      if (this.penGuard.shouldIgnore(e)) return;
       const [sx, sy] = getPos(e);
-      let best = -1, bestD = 34;
+      let best = -1, bestD = getHitRadius(e, 34);
       this.knots.forEach((k, idx) => {
         const d = Math.hypot(sx - this.tToX(k.t), sy - this.vToY(k.v));
         if (d < bestD) { bestD = d; best = idx; }
@@ -874,7 +879,7 @@ export class ReservoirFlowCanvas extends BaseTwinCanvas {
     this.targetHour = this.hour;
     this.dragging = false;
 
-    this.initSizeAndResize();
+    this.initSizeAndResize(true);
     this.bindPointer();
     this.emitState();
   }
@@ -1096,7 +1101,7 @@ export class AutoSteerTaylorCanvas extends BaseTwinCanvas {
     this.dragging = false;
     this.bounds = { xmin: -2.6, xmax: 4.8, ymin: -2.4, ymax: 2.4 };
 
-    this.initSizeAndResize();
+    this.initSizeAndResize(true);
     this.bindPointer();
     this.emitState();
   }

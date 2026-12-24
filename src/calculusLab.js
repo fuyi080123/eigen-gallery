@@ -1,3 +1,5 @@
+import { createPenGuard, getHitRadius, onStableResize } from './viewportUtils.js';
+
 /**
  * ACT IV · Flux Lab — Dual-Lens Calculus Sandbox Engine
  * Synchronizes f(x), instantaneous derivative f'(x), secant chord Δx,
@@ -95,7 +97,7 @@ export class CalculusLabCanvas {
 
     this.resize();
     this.bindPointer();
-    window.addEventListener('resize', () => this.resize(), { passive: true });
+    onStableResize(() => this.resize());
     this.emitState();
   }
 
@@ -195,20 +197,26 @@ export class CalculusLabCanvas {
   }
 
   bindPointer() {
+    const penGuard = createPenGuard();
+    // 1D horizontal scrub canvas: allow vertical page scroll on touch devices
+    this.canvas.classList.add('is-pan-y');
     const getPos = (e) => {
       const rect = this.canvas.getBoundingClientRect();
       return [e.clientX - rect.left, e.clientY - rect.top];
     };
 
     this.canvas.addEventListener('pointerdown', (e) => {
+      if (penGuard.shouldIgnore(e)) return;
       const [sx, sy] = getPos(e);
       const [px, py] = this.toScreen(this.x, this.getFunc().f(this.x));
       const [ax, ay] = this.toScreen(this.a, 0);
       const [bx, by] = this.toScreen(this.b, 0);
+      const hitMain = getHitRadius(e, 26);
+      const hitEdge = getHitRadius(e, 22);
 
-      if (Math.hypot(sx - px, sy - py) < 26) this.dragging = 'x';
-      else if (this.showArea && Math.hypot(sx - ax, sy - ay) < 22) this.dragging = 'a';
-      else if (this.showArea && Math.hypot(sx - bx, sy - by) < 22) this.dragging = 'b';
+      if (Math.hypot(sx - px, sy - py) < hitMain) this.dragging = 'x';
+      else if (this.showArea && Math.hypot(sx - ax, sy - ay) < hitEdge) this.dragging = 'a';
+      else if (this.showArea && Math.hypot(sx - bx, sy - by) < hitEdge) this.dragging = 'b';
       else this.dragging = 'x';
 
       this.canvas.setPointerCapture(e.pointerId);
@@ -216,6 +224,7 @@ export class CalculusLabCanvas {
     });
 
     this.canvas.addEventListener('pointermove', (e) => {
+      if (penGuard.shouldIgnore(e)) return;
       if (!this.dragging) return;
       const [sx] = getPos(e);
       this.handleDrag(sx);

@@ -1,3 +1,5 @@
+import { createPenGuard, getWebGLDpr, onStableResize } from './viewportUtils.js';
+
 /**
  * WebGL 3D Lattice Collapse Interactive Stage (PLATE 06 · R^3 -> R^3)
  * Drag to orbit the 3D crystal lattice; smoothly collapses from Rank 3 (3D volume)
@@ -199,13 +201,16 @@ export class Lattice3DCanvas {
   }
 
   bindEvents() {
+    const penGuard = createPenGuard();
     this.canvas.addEventListener('pointerdown', (e) => {
+      if (penGuard.shouldIgnore(e)) return;
       this.isDragging = true;
       this.lastX = e.clientX;
       this.lastY = e.clientY;
       this.canvas.setPointerCapture(e.pointerId);
     });
     this.canvas.addEventListener('pointermove', (e) => {
+      if (penGuard.shouldIgnore(e)) return;
       if (!this.isDragging) return;
       const dx = e.clientX - this.lastX;
       const dy = e.clientY - this.lastY;
@@ -220,14 +225,14 @@ export class Lattice3DCanvas {
     };
     this.canvas.addEventListener('pointerup', up);
     this.canvas.addEventListener('pointercancel', up);
-    window.addEventListener('resize', () => this.resize(), { passive: true });
+    onStableResize(() => this.resize());
   }
 
   resize() {
     if (!this.gl) return;
     const rect = this.canvas.getBoundingClientRect();
     if (rect.width < 10 || rect.height < 10) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const dpr = getWebGLDpr(1.5, 1.3);
     this.canvas.width = Math.floor(rect.width * dpr);
     this.canvas.height = Math.floor(rect.height * dpr);
     this.gl.viewport(0, 0, this.canvas.width, this.canvas.height);

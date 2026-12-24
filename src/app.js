@@ -5,6 +5,7 @@ import { LinearAlgebraCanvas } from './linearAlgebraCanvas.js';
 import { SoundEngine } from './soundEngine.js';
 import { Lattice3DCanvas } from './lattice3D.js';
 import { FourierCanvas } from './fourierCanvas.js';
+import { getGalleryLayoutMode, isCoarsePointer, onStableResize } from './viewportUtils.js';
 
 // =========================================================================
 // 1. Opening Museum Curtain Preloader
@@ -49,7 +50,9 @@ const hologramHero = new HologramHero(document.getElementById('hologram-canvas')
 const soundEngine = new SoundEngine();
 
 // Audio Toggle Pill & Master Volume Fader (persisted in localStorage)
+const audioControl = document.getElementById('audio-control');
 const audioBtn = document.getElementById('audio-toggle');
+const audioLevelTrigger = document.getElementById('audio-level-trigger');
 const audioLabel = document.getElementById('audio-label');
 const audioVolSlider = document.getElementById('audio-volume');
 const audioVolVal = document.getElementById('audio-vol-val');
@@ -58,12 +61,27 @@ if (audioVolSlider) {
   const initPct = Math.round(soundEngine.getVolume() * 100);
   audioVolSlider.value = String(initPct);
   if (audioVolVal) audioVolVal.textContent = `${initPct}%`;
+  if (audioLevelTrigger) audioLevelTrigger.textContent = `${initPct}%`;
   audioVolSlider.addEventListener('input', () => {
     const pct = parseInt(audioVolSlider.value, 10);
     soundEngine.setVolume(pct / 100);
     if (audioVolVal) audioVolVal.textContent = `${pct}%`;
+    if (audioLevelTrigger) audioLevelTrigger.textContent = `${pct}%`;
   });
 }
+
+audioLevelTrigger?.addEventListener('click', (e) => {
+  e.stopPropagation();
+  const isOpen = audioControl?.classList.toggle('is-open') ?? false;
+  audioLevelTrigger.setAttribute('aria-expanded', String(isOpen));
+});
+
+document.addEventListener('pointerdown', (e) => {
+  if (audioControl?.classList.contains('is-open') && !audioControl.contains(e.target)) {
+    audioControl.classList.remove('is-open');
+    audioLevelTrigger?.setAttribute('aria-expanded', 'false');
+  }
+});
 
 audioBtn?.addEventListener('click', () => {
   const on = soundEngine.toggle();
@@ -520,8 +538,12 @@ const galleryIndicator = document.getElementById('gallery-plate-indicator');
 const sandboxEl = document.getElementById('sandbox');
 const fourierEl = document.getElementById('fourier');
 const colophonEl = document.querySelector('.colophon');
+const plateEls = Array.from(document.querySelectorAll('#gallery-track .plate'));
+const railPrevBtn = document.getElementById('rail-prev');
+const railNextBtn = document.getElementById('rail-next');
 
 const metrics = {
+  mode: getGalleryLayoutMode(),
   winW: window.innerWidth,
   winH: window.innerHeight,
   manTop: 0,
@@ -531,25 +553,11 @@ const metrics = {
   sandTop: 0,
   fourierTop: 0,
   colTop: 0,
+  plateTops: [],
 };
 
-function cacheLayoutMetrics() {
-  metrics.winW = window.innerWidth;
-  metrics.winH = window.innerHeight;
-  metrics.manTop = manifestoEl.offsetTop - 90;
-  metrics.runwayTop = galleryRunway.offsetTop;
-  metrics.runwayScrollable = Math.max(1, galleryRunway.offsetHeight - metrics.winH);
-  metrics.maxTranslate = Math.max(0, galleryTrack.scrollWidth - metrics.winW + 48);
-  metrics.sandTop = sandboxEl.offsetTop - 120;
-  metrics.fourierTop = fourierEl.offsetTop - 100;
-  metrics.colTop = colophonEl.offsetTop - 90;
-  scrollEngine.updateBounds();
-}
-
-cacheLayoutMetrics();
-window.addEventListener('resize', cacheLayoutMetrics, { passive: true });
-window.addEventListener('load', cacheLayoutMetrics, { passive: true });
-
+let snapPlateIdx = 1;
+let snapProgress = 0;
 let horizontalX = 0;
 let lastSectionText = '';
 let lastAxisText = '';
@@ -557,6 +565,80 @@ let lastPlateText = '';
 let lastVelText = '';
 let lastProgText = '';
 let lastIsDark = false;
+
+function updateSnapFromTrack() {
+  if (metrics.mode !== 'snap' || !galleryTrack) return;
+  const maxLeft = Math.max(1, galleryTrack.scrollWidth - galleryTrack.clientWidth);
+  snapProgress = Math.max(0, Math.min(1, galleryTrack.scrollLeft / maxLeft));
+  snapPlateIdx = Math.min(6, Math.max(1, Math.round(snapProgress * 5) + 1));
+  galleryRailFill.style.transform = `scaleX(${snapProgress.toFixed(4)})`;
+  const plateText = `PLATE 0${snapPlateIdx} / 06`;
+  if (plateText !== lastPlateText) {
+    galleryIndicator.textContent = plateText;
+    lastPlateText = plateText;
+  }
+}
+
+galleryTrack?.addEventListener('scroll', updateSnapFromTrack, { passive: true });
+
+function jumpToPlate(idx) {
+  const clamped = Math.max(0, Math.min(plateEls.length - 1, idx));
+  if (metrics.mode === 'pinned') {
+    const frac = clamped / Math.max(1, plateEls.length - 1);
+    scrollEngine.scrollTo(metrics.runwayTop + frac * metrics.runwayScrollable);
+  } else if (metrics.mode === 'snap') {
+    const target = plateEls[clamped];
+    if (target && galleryTrack) {
+      const left = target.offsetLeft - (galleryTrack.clientWidth - target.offsetWidth) * 0.5;
+      galleryTrack.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
+    }
+  } else {
+    const target = plateEls[clamped];
+    if (target) {
+      const destY = target.getBoundingClientRect().top + (window.scrollY || 0) - 118;
+      scrollEngine.scrollTo(destY);
+    }
+  }
+}
+
+document.querySelectorAll('[data-rail-jump]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const idx = parseInt(btn.getAttribute('data-rail-jump'), 10);
+    if (!Number.isNaN(idx)) jumpToPlate(idx);
+  });
+});
+
+railPrevBtn?.addEventListener('click', () => jumpToPlate(snapPlateIdx - 2));
+railNextBtn?.addEventListener('click', () => jumpToPlate(snapPlateIdx));
+
+function cacheLayoutMetrics() {
+  const prevMode = metrics.mode;
+  metrics.mode = getGalleryLayoutMode();
+  metrics.winW = window.innerWidth;
+  metrics.winH = window.innerHeight;
+  if (metrics.mode !== 'pinned' && galleryTrack) {
+    galleryTrack.style.transform = '';
+  }
+  metrics.manTop = manifestoEl.offsetTop - 90;
+  metrics.runwayTop = galleryRunway.offsetTop;
+  metrics.runwayScrollable = Math.max(1, galleryRunway.offsetHeight - metrics.winH);
+  metrics.maxTranslate = Math.max(0, galleryTrack.scrollWidth - metrics.winW + 48);
+  metrics.sandTop = sandboxEl.offsetTop - 120;
+  metrics.fourierTop = fourierEl.offsetTop - 100;
+  metrics.colTop = colophonEl.offsetTop - 90;
+  const baseScroll = window.scrollY || 0;
+  metrics.plateTops = plateEls.map((el) => el.getBoundingClientRect().top + baseScroll);
+  if (metrics.mode === 'snap') updateSnapFromTrack();
+  if (prevMode !== metrics.mode) {
+    canvases.forEach((c) => c.resize());
+    lattice3D?.resize();
+  }
+  scrollEngine.updateBounds();
+}
+
+cacheLayoutMetrics();
+onStableResize(cacheLayoutMetrics);
+window.addEventListener('load', cacheLayoutMetrics, { passive: true });
 
 scrollEngine.onUpdate(({ scrollY, velocity, progress, dt }) => {
   // 1. Feed damped scroll state into GPU contour field & holographic hero
@@ -579,23 +661,40 @@ scrollEngine.onUpdate(({ scrollY, velocity, progress, dt }) => {
   // Pure GPU transform for progress bar (no layout reflow)
   hudProgBar.style.transform = `scaleX(${progress.toFixed(4)})`;
 
-  // 3. Pinned Horizontal Gallery Calculation (先往下 → 再往右 → 再往下)
-  const rawHorizProgress = (scrollY - metrics.runwayTop) / metrics.runwayScrollable;
-  const horizProgress = Math.max(0, Math.min(1, rawHorizProgress));
-  const inCorridor = rawHorizProgress > 0 && rawHorizProgress < 1;
+  // 3. Three-Tier Exhibition Gallery Progression
+  let plateIdx = snapPlateIdx;
+  if (metrics.mode === 'pinned') {
+    const rawHorizProgress = (scrollY - metrics.runwayTop) / metrics.runwayScrollable;
+    const horizProgress = Math.max(0, Math.min(1, rawHorizProgress));
+    const inCorridor = rawHorizProgress > 0 && rawHorizProgress < 1;
 
-  const targetX = horizProgress * metrics.maxTranslate;
-  horizontalX += (targetX - horizontalX) * (1 - Math.exp(-16 * dt));
-  const skew = inCorridor ? Math.max(-1.8, Math.min(1.8, velocity / 2200)) : 0;
+    const targetX = horizProgress * metrics.maxTranslate;
+    horizontalX += (targetX - horizontalX) * (1 - Math.exp(-16 * dt));
+    const skew = inCorridor && !isCoarsePointer() ? Math.max(-1.8, Math.min(1.8, velocity / 2200)) : 0;
 
-  galleryTrack.style.transform = `translate3d(${(-horizontalX).toFixed(2)}px, 0, 0) skewX(${skew.toFixed(2)}deg)`;
-  galleryRailFill.style.transform = `scaleX(${horizProgress.toFixed(4)})`;
+    galleryTrack.style.transform = `translate3d(${(-horizontalX).toFixed(2)}px, 0, 0) skewX(${skew.toFixed(2)}deg)`;
+    galleryRailFill.style.transform = `scaleX(${horizProgress.toFixed(4)})`;
 
-  const plateIdx = Math.min(6, Math.floor(horizProgress * 6) + 1);
-  const plateText = `PLATE 0${plateIdx} / 06`;
-  if (plateText !== lastPlateText) {
-    galleryIndicator.textContent = plateText;
-    lastPlateText = plateText;
+    plateIdx = Math.min(6, Math.floor(horizProgress * 6) + 1);
+    const plateText = `PLATE 0${plateIdx} / 06`;
+    if (plateText !== lastPlateText) {
+      galleryIndicator.textContent = plateText;
+      lastPlateText = plateText;
+    }
+  } else if (metrics.mode === 'vertical') {
+    const probeY = scrollY + metrics.winH * 0.36;
+    let found = 1;
+    for (let i = 0; i < metrics.plateTops.length; i++) {
+      if (probeY >= metrics.plateTops[i]) found = i + 1;
+    }
+    plateIdx = found;
+    const vProg = (plateIdx - 1) / Math.max(1, metrics.plateTops.length - 1);
+    galleryRailFill.style.transform = `scaleX(${vProg.toFixed(4)})`;
+    const plateText = `PLATE 0${plateIdx} / 06`;
+    if (plateText !== lastPlateText) {
+      galleryIndicator.textContent = plateText;
+      lastPlateText = plateText;
+    }
   }
 
   // 4. Active Section & Dark/Light Header Contrast Adaptation
@@ -614,7 +713,7 @@ scrollEngine.onUpdate(({ scrollY, velocity, progress, dt }) => {
     nextAxis = 'AXIS: Y ↓';
   } else if (scrollY < metrics.sandTop) {
     nextSection = `03 / EXHIBITION (0${plateIdx})`;
-    nextAxis = 'AXIS: X →';
+    nextAxis = metrics.mode === 'pinned' ? 'AXIS: X →' : metrics.mode === 'snap' ? 'AXIS: X ↔' : 'AXIS: Y ↓';
   } else if (scrollY < metrics.fourierTop) {
     nextSection = '04 / TRANSFORM LAB';
     nextAxis = 'AXIS: Y ↓';
@@ -637,7 +736,12 @@ scrollEngine.onUpdate(({ scrollY, velocity, progress, dt }) => {
   if (scrollY < metrics.winH * 1.25) {
     hologramHero.render(dt);
   }
-  if (scrollY >= metrics.runwayTop - metrics.winH && scrollY <= metrics.sandTop + metrics.winH) {
+  const plate6Top = metrics.plateTops[5] ?? metrics.runwayTop;
+  const latticeVisible =
+    metrics.mode === 'vertical'
+      ? scrollY >= plate6Top - metrics.winH * 1.2 && scrollY <= metrics.sandTop + metrics.winH * 0.6
+      : scrollY >= metrics.runwayTop - metrics.winH && scrollY <= metrics.sandTop + metrics.winH;
+  if (latticeVisible) {
     lattice3D.render(dt);
   }
   if (scrollY >= metrics.fourierTop - metrics.winH * 1.2) {

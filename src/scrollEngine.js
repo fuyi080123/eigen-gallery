@@ -1,7 +1,11 @@
+import { isCoarsePointer } from './viewportUtils.js';
+
 /**
  * Frame-rate independent Exponential-Decay Damped Scroll Engine
  * Zero layout reads on wheel events; pure exponential chase:
  *   current += (target - current) * (1 - exp(-lambda * dt))
+ * On coarse-pointer touch devices, defers to native 120Hz ProMotion momentum scrolling
+ * and only engages damped chasing for explicit programmatic anchor jumps.
  */
 export class DampedScrollEngine {
   constructor({ lambda = 7.6, wheelMultiplier = 1.1 } = {}) {
@@ -15,6 +19,7 @@ export class DampedScrollEngine {
     this.lastTime = performance.now();
     this.lastAppliedY = this.current;
     this.isLocked = false;
+    this.programmaticScroll = false;
     this.rafId = null;
 
     this.updateBounds();
@@ -50,14 +55,23 @@ export class DampedScrollEngine {
     } else if (typeof yOrSelector === 'string') {
       const el = document.querySelector(yOrSelector);
       if (el) {
-        dest = el.getBoundingClientRect().top + this.current;
+        dest = el.getBoundingClientRect().top + (window.scrollY || this.current);
       }
     }
     this.target = this.clamp(dest, 0, this.maxScroll);
+    this.programmaticScroll = true;
   }
 
   bindEvents() {
     window.addEventListener('resize', () => this.updateBounds(), { passive: true });
+    window.addEventListener('orientationchange', () => setTimeout(() => this.updateBounds(), 160), { passive: true });
+    window.addEventListener(
+      'touchstart',
+      () => {
+        this.programmaticScroll = false;
+      },
+      { passive: true }
+    );
 
     window.addEventListener(
       'wheel',
@@ -87,12 +101,12 @@ export class DampedScrollEngine {
       { passive: false }
     );
 
-    // Sync only if user physically drags native scrollbar (ignoring our own scrollTo)
+    // Sync when native scrollbar or touch momentum scrolls the viewport
     window.addEventListener(
       'scroll',
       () => {
         const nativeY = window.scrollY || 0;
-        if (Math.abs(nativeY - this.lastAppliedY) > 3) {
+        if ((isCoarsePointer() && !this.programmaticScroll) || Math.abs(nativeY - this.lastAppliedY) > 3) {
           this.current = nativeY;
           this.target = nativeY;
           this.lastAppliedY = nativeY;
@@ -128,20 +142,31 @@ export class DampedScrollEngine {
     this.lastTime = now;
 
     const prev = this.current;
-    const diff = this.target - this.current;
+    const useNativeTouch = isCoarsePointer() && !this.programmaticScroll;
 
-    const alpha = 1 - Math.exp(-this.lambda * dt);
-    if (Math.abs(diff) > 0.08) {
-      this.current += diff * alpha;
-      const rounded = Math.round(this.current * 2) / 2;
-      if (Math.abs(rounded - this.lastAppliedY) >= 0.5) {
-        this.lastAppliedY = rounded;
-        window.scrollTo(0, rounded);
+    if (useNativeTouch) {
+      const nativeY = window.scrollY || 0;
+      this.current = nativeY;
+      this.target = nativeY;
+      this.lastAppliedY = nativeY;
+    } else {
+      const diff = this.target - this.current;
+      const alpha = 1 - Math.exp(-this.lambda * dt);
+      if (Math.abs(diff) > 0.08) {
+        this.current += diff * alpha;
+        const rounded = Math.round(this.current * 2) / 2;
+        if (Math.abs(rounded - this.lastAppliedY) >= 0.5) {
+          this.lastAppliedY = rounded;
+          window.scrollTo(0, rounded);
+        }
+      } else if (Math.abs(diff) > 0) {
+        this.current = this.target;
+        this.lastAppliedY = this.current;
+        window.scrollTo(0, this.current);
+        this.programmaticScroll = false;
+      } else {
+        this.programmaticScroll = false;
       }
-    } else if (Math.abs(diff) > 0) {
-      this.current = this.target;
-      this.lastAppliedY = this.current;
-      window.scrollTo(0, this.current);
     }
 
     const instantVel = (this.current - prev) / dt;

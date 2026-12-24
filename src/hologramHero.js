@@ -1,3 +1,5 @@
+import { getWebGLDpr, isCompactViewport, onStableResize } from './viewportUtils.js';
+
 /**
  * Solemn WebGL Holographic 3D Mathematical Sculpture (Hero Centerpiece)
  * Renders an Eigen-Harmonic Geodesic Polyhedron with disciplined Fresnel iridescence
@@ -183,10 +185,11 @@ export class HologramHero {
     this.initBuffers();
     this.resize();
 
-    window.addEventListener('resize', () => this.resize(), { passive: true });
+    onStableResize(() => this.resize());
     window.addEventListener(
       'pointermove',
       (e) => {
+        if (e.pointerType === 'touch') return;
         const nx = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
         const ny = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
         this.targetRotY = nx * 0.72;
@@ -318,7 +321,8 @@ export class HologramHero {
 
   initBuffers() {
     const gl = this.gl;
-    const sphere = buildSphereMesh(44, 44);
+    const segs = isCompactViewport() ? 32 : 44;
+    const sphere = buildSphereMesh(segs, segs);
     this.sphereCount = sphere.indices.length;
 
     this.spherePosBuf = gl.createBuffer();
@@ -344,7 +348,7 @@ export class HologramHero {
   resize() {
     if (!this.gl) return;
     const rect = this.canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const dpr = getWebGLDpr(1.5, 1.3);
     this.canvas.width = Math.max(1, Math.floor(rect.width * dpr));
     this.canvas.height = Math.max(1, Math.floor(rect.height * dpr));
     this.gl.viewport(0, 0, this.canvas.width, this.canvas.height);

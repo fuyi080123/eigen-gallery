@@ -1,3 +1,5 @@
+import { createPenGuard, getHitRadius, onStableResize } from './viewportUtils.js';
+
 /**
  * Interactive 2D Linear Algebra Geometric Canvas Engine
  * Supports draggable basis vectors î (Klein Blue) & ĵ (Crimson),
@@ -140,6 +142,7 @@ export class LinearAlgebraCanvas {
     this.lastSnapKey = '';
 
     this.dragging = null; // 'i' | 'j' | null
+    this.draggingPointerType = 'mouse';
     this.hovering = null;
     this.dirty = true;
     this.resonance = 0; // 0..1 solemn Klein Blue optical pulse ring
@@ -151,7 +154,7 @@ export class LinearAlgebraCanvas {
 
     this.bindPointer();
     this.resize();
-    window.addEventListener('resize', () => this.resize(), { passive: true });
+    onStableResize(() => this.resize());
     this.emitChange();
   }
 
@@ -232,36 +235,43 @@ export class LinearAlgebraCanvas {
   }
 
   bindPointer() {
+    const penGuard = createPenGuard();
     const getPos = (e) => {
       const rect = this.canvas.getBoundingClientRect();
       return [e.clientX - rect.left, e.clientY - rect.top];
     };
 
-    const hitTest = (sx, sy) => {
+    const hitTest = (sx, sy, e) => {
       const [a, b, c, d] = this.getInterpolatedMatrix();
       const [ix, iy] = this.toScreen(a, c);
       const [jx, jy] = this.toScreen(b, d);
+      const radius = getHitRadius(e, 24);
       const di = Math.hypot(sx - ix, sy - iy);
       const dj = Math.hypot(sx - jx, sy - jy);
-      if (di < 24 && di <= dj) return 'i';
-      if (dj < 24) return 'j';
+      if (di < radius && di <= dj) return 'i';
+      if (dj < radius) return 'j';
       return null;
     };
 
     this.canvas.addEventListener('pointerdown', (e) => {
+      if (penGuard.shouldIgnore(e)) return;
       const [sx, sy] = getPos(e);
-      const hit = hitTest(sx, sy);
+      const hit = hitTest(sx, sy, e);
       if (hit) {
         this.dragging = hit;
+        this.draggingPointerType = e.pointerType || 'mouse';
         this.t = 1;
         this.canvas.setPointerCapture(e.pointerId);
+        this.dirty = true;
       }
     });
 
     this.canvas.addEventListener('pointermove', (e) => {
+      if (penGuard.shouldIgnore(e)) return;
       const [sx, sy] = getPos(e);
       if (!this.dragging) {
-        const nextHover = hitTest(sx, sy);
+        if (e.pointerType === 'touch') return;
+        const nextHover = hitTest(sx, sy, e);
         if (nextHover !== this.hovering) {
           this.hovering = nextHover;
           this.dirty = true;
@@ -645,13 +655,15 @@ export class LinearAlgebraCanvas {
     ctx.fill();
 
     // 8. Basis Vectors î (Klein Blue) & ĵ (Crimson) with Interactive Handles
-    this.drawArrow(ctx, 0, 0, a, c, '#002FA7', 2.8, `î (${a.toFixed(1)}, ${c.toFixed(1)})`, this.hovering === 'i' || this.dragging === 'i');
-    this.drawArrow(ctx, 0, 0, b, d, '#C42847', 2.8, `ĵ (${b.toFixed(1)}, ${d.toFixed(1)})`, this.hovering === 'j' || this.dragging === 'j');
+    const touchLiftI = this.dragging === 'i' && this.draggingPointerType === 'touch';
+    const touchLiftJ = this.dragging === 'j' && this.draggingPointerType === 'touch';
+    this.drawArrow(ctx, 0, 0, a, c, '#002FA7', 2.8, `î (${a.toFixed(1)}, ${c.toFixed(1)})`, this.hovering === 'i' || this.dragging === 'i', touchLiftI);
+    this.drawArrow(ctx, 0, 0, b, d, '#C42847', 2.8, `ĵ (${b.toFixed(1)}, ${d.toFixed(1)})`, this.hovering === 'j' || this.dragging === 'j', touchLiftJ);
 
     ctx.restore();
   }
 
-  drawArrow(ctx, x0, y0, x1, y1, color, width = 2.4, label = '', active = false) {
+  drawArrow(ctx, x0, y0, x1, y1, color, width = 2.4, label = '', active = false, liftLabel = false) {
     const [sx0, sy0] = this.toScreen(x0, y0);
     const [sx1, sy1] = this.toScreen(x1, y1);
     const dx = sx1 - sx0;
@@ -694,9 +706,11 @@ export class LinearAlgebraCanvas {
     if (label) {
       ctx.font = '500 11px "JetBrains Mono", monospace';
       const padX = dx >= 0 ? 12 : -86;
-      const padY = dy >= 0 ? 16 : -10;
+      const padY = liftLabel ? -36 : dy >= 0 ? 16 : -10;
+      const lx = Math.max(8, Math.min(this.width - 96, sx1 + padX));
+      const ly = Math.max(18, Math.min(this.height - 10, sy1 + padY));
       ctx.fillStyle = color;
-      ctx.fillText(label, sx1 + padX, sy1 + padY);
+      ctx.fillText(label, lx, ly);
     }
     ctx.restore();
   }

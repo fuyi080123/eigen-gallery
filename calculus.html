@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>EIGEN // GALLERY — VOL. 03 微积分的流动本质</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -46,11 +46,12 @@
         <span class="hud-sep">|</span>
         <span id="hud-progress">00%</span>
       </div>
-      <div class="audio-control">
+      <div class="audio-control" id="audio-control">
         <button id="audio-toggle" class="audio-btn mono" type="button" aria-pressed="false" title="Toggle Precision Acoustics &amp; Cello Ambience">
           <span class="audio-dot"></span>
           <span id="audio-label">AUDIO: OFF</span>
         </button>
+        <button id="audio-level-trigger" class="audio-level-btn mono" type="button" aria-expanded="false" aria-label="Adjust Master Audio Level">60%</button>
         <div class="audio-popover mono" role="region" aria-label="Master Audio Level">
           <div class="audio-pop-head">
             <span>MASTER LEVEL</span>
@@ -867,12 +868,18 @@
         <!-- Horizontal Museum Rail Progress (Clickable Chapter Jumpers) -->
         <div class="gallery-rail">
           <div class="rail-track"><div id="gallery-rail-fill" class="rail-fill"></div></div>
-          <div class="rail-labels mono">
-            <button type="button" class="rail-btn" data-rail-jump="0">01 LIMIT (A·B)</button>
-            <button type="button" class="rail-btn" data-rail-jump="2">02 EXTREMA (A·B)</button>
-            <button type="button" class="rail-btn" data-rail-jump="4">03 INTEGRAL (A·B)</button>
-            <button type="button" class="rail-btn" data-rail-jump="6">04 FTC (A·B)</button>
-            <button type="button" class="rail-btn" data-rail-jump="8">05 TAYLOR (A·B)</button>
+          <div class="rail-footer">
+            <div class="rail-labels mono">
+              <button type="button" class="rail-btn" data-rail-jump="0">01 LIMIT (A·B)</button>
+              <button type="button" class="rail-btn" data-rail-jump="2">02 EXTREMA (A·B)</button>
+              <button type="button" class="rail-btn" data-rail-jump="4">03 INTEGRAL (A·B)</button>
+              <button type="button" class="rail-btn" data-rail-jump="6">04 FTC (A·B)</button>
+              <button type="button" class="rail-btn" data-rail-jump="8">05 TAYLOR (A·B)</button>
+            </div>
+            <div class="rail-stepper mono" aria-label="Gallery Plate Navigation">
+              <button type="button" id="rail-prev" class="rail-step-btn" aria-label="Previous Plate">←</button>
+              <button type="button" id="rail-next" class="rail-step-btn" aria-label="Next Plate">→</button>
+            </div>
           </div>
         </div>
       </div>

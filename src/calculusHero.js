@@ -1,3 +1,5 @@
+import { getWebGLDpr, isCompactViewport, onStableResize } from './viewportUtils.js';
+
 /**
  * Solemn WebGL Holographic 3D Calculus Manifold Sculpture (VOL. 03 Hero Centerpiece)
  * Renders a living differential surface z = f(x, y, t) with Obsidian Core,
@@ -192,10 +194,11 @@ export class CalculusHero {
     this.initBuffers();
     this.resize();
 
-    window.addEventListener('resize', () => this.resize(), { passive: true });
+    onStableResize(() => this.resize());
     window.addEventListener(
       'pointermove',
       (e) => {
+        if (e.pointerType === 'touch') return;
         const nx = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
         const ny = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
         this.targetRotY = 0.42 + nx * 0.65;
@@ -325,7 +328,8 @@ export class CalculusHero {
 
   initBuffers() {
     const gl = this.gl;
-    const mesh = buildManifoldMesh(42, 68);
+    const compact = isCompactViewport();
+    const mesh = buildManifoldMesh(compact ? 30 : 42, compact ? 48 : 68);
     this.meshCount = mesh.indices.length;
 
     this.meshPosBuf = gl.createBuffer();
@@ -418,7 +422,7 @@ export class CalculusHero {
   resize() {
     if (!this.gl) return;
     const rect = this.canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const dpr = getWebGLDpr(1.5, 1.3);
     this.canvas.width = Math.max(1, Math.floor(rect.width * dpr));
     this.canvas.height = Math.max(1, Math.floor(rect.height * dpr));
     this.gl.viewport(0, 0, this.canvas.width, this.canvas.height);

@@ -1,3 +1,5 @@
+import { createPenGuard, onStableResize } from './viewportUtils.js';
+
 /**
  * VOL. 02 — Interactive Fourier Epicycles Engine (Draw Anything -> Rotating Circles)
  * Computes exact Discrete Fourier Transform (DFT) on user freehand strokes or
@@ -80,7 +82,7 @@ export class FourierCanvas {
     this.resize();
     this.bindEvents();
     this.loadPreset('trefoil');
-    window.addEventListener('resize', () => this.resize(), { passive: true });
+    onStableResize(() => this.resize());
   }
 
   resize() {
@@ -157,23 +159,29 @@ export class FourierCanvas {
   }
 
   bindEvents() {
+    const penGuard = createPenGuard();
     const getLocal = (e) => {
       const rect = this.canvas.getBoundingClientRect();
       return [e.clientX - rect.left - this.width * 0.5, e.clientY - rect.top - this.height * 0.5];
     };
 
     this.canvas.addEventListener('pointerdown', (e) => {
+      if (penGuard.shouldIgnore(e)) return;
       this.isDrawing = true;
+      this.activePointerType = e.pointerType || 'mouse';
       this.rawStroke = [getLocal(e)];
       this.trail = [];
       this.canvas.setPointerCapture(e.pointerId);
     });
 
     this.canvas.addEventListener('pointermove', (e) => {
+      if (penGuard.shouldIgnore(e)) return;
       if (!this.isDrawing) return;
       const pt = getLocal(e);
       const last = this.rawStroke[this.rawStroke.length - 1];
-      if (!last || Math.hypot(pt[0] - last[0], pt[1] - last[1]) > 4) {
+      // Apple Pencil / stylus captures finer geometry (2px threshold vs 4px)
+      const minStep = e.pointerType === 'pen' ? 2 : 4;
+      if (!last || Math.hypot(pt[0] - last[0], pt[1] - last[1]) > minStep) {
         this.rawStroke.push(pt);
       }
     });

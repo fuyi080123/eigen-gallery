@@ -1,3 +1,5 @@
+import { createPenGuard, onStableResize } from './viewportUtils.js';
+
 /**
  * VOL. 03 · TEXTBOOK PLATES (01A – 05A) — Pure Geometric Calculus Engines
  * Strict 120fps dirty-flag on-demand rendering (0ms CPU when static),
@@ -26,11 +28,14 @@ class BaseCalculusCanvas {
     this.height = 0;
     this.dpr = Math.min(window.devicePixelRatio || 1, 2);
     this.lastSnapKey = '';
+    this.penGuard = createPenGuard();
   }
 
   initSizeAndResize() {
+    // All 01A-05A textbook plates scrub horizontally along x; allow vertical touch scroll
+    this.canvas.classList.add('is-pan-y');
     this.resize();
-    window.addEventListener('resize', () => this.resize(), { passive: true });
+    onStableResize(() => this.resize());
   }
 
   resize() {
