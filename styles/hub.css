@@ -3,6 +3,10 @@
    Layers onto styles/gallery.css · Strict Alabaster / Obsidian / Klein Blue
    ========================================================================== */
 
+.hub-page .hero-footer {
+  margin-bottom: 26px;
+}
+
 .hub-halls {
   position: relative;
   padding: clamp(72px, 10vh, 128px) clamp(20px, 4vw, 64px);
@@ -294,7 +298,11 @@
 }
 
 @media (max-width: 767px) {
-  .hub-halls {
+  .hub-page .hero-footer {
+  margin-bottom: 26px;
+}
+
+.hub-halls {
     padding: 52px 14px 64px;
   }
   .hall-card {

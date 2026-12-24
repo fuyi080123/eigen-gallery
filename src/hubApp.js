@@ -1,6 +1,6 @@
 import { DampedScrollEngine } from './scrollEngine.js';
 import { ContourField } from './contourField.js';
-import { HologramHero } from './hologramHero.js';
+import { HubHero } from './hubHero.js';
 import { SoundEngine } from './soundEngine.js';
 import { onStableResize } from './viewportUtils.js';
 
@@ -39,7 +39,7 @@ runPreloader();
 // =========================================================================
 const scrollEngine = new DampedScrollEngine({ lambda: 6.8, wheelMultiplier: 1.05 });
 const contourField = new ContourField(document.getElementById('contour-canvas'));
-const hologramHero = new HologramHero(document.getElementById('hologram-canvas'));
+const hubHero = new HubHero(document.getElementById('hologram-canvas'));
 const soundEngine = new SoundEngine();
 
 // Audio Toggle Pill & Touch Level Trigger (shared localStorage key)
@@ -158,7 +158,7 @@ let lastDark = false;
 
 scrollEngine.onUpdate(({ scrollY, velocity, progress, dt }) => {
   contourField.setScrollState(scrollY, velocity);
-  hologramHero.setScrollProgress(scrollY);
+  hubHero.setScrollProgress(scrollY);
 
   const velText = `v ${Math.abs(velocity).toFixed(0).padStart(4, '0')}`;
   if (velText !== lastVel && hudVel) {
@@ -195,6 +195,6 @@ scrollEngine.onUpdate(({ scrollY, velocity, progress, dt }) => {
 
   contourField.render(dt);
   if (scrollY < metrics.winH * 1.25) {
-    hologramHero.render(dt);
+    hubHero.render(dt);
   }
 });
