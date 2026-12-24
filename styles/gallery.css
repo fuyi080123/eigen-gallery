@@ -160,6 +160,14 @@ main {
   border-bottom-color: var(--line-dark);
 }
 
+.hud-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  justify-self: start;
+  min-width: 0;
+}
+
 .brand {
   display: inline-flex;
   align-items: center;
@@ -167,6 +175,63 @@ main {
   text-decoration: none;
   color: inherit;
   justify-self: start;
+  flex-shrink: 0;
+}
+
+.hud-vols {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding-left: 14px;
+  border-left: 1px solid var(--line-light);
+}
+
+.hud-header.is-dark .hud-vols {
+  border-left-color: var(--line-dark);
+}
+
+.hud-vol-link {
+  padding: 5px 8px;
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  color: var(--ink-muted);
+  text-decoration: none;
+  border: 1px solid transparent;
+  white-space: nowrap;
+  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.hud-header.is-dark .hud-vol-link {
+  color: var(--ink-light-muted);
+}
+
+@media (hover: hover) {
+  .hud-vol-link:hover {
+    color: var(--klein);
+    border-color: rgba(0, 47, 167, 0.24);
+  }
+  .hud-header.is-dark .hud-vol-link:hover {
+    color: #ffffff;
+    border-color: rgba(37, 88, 255, 0.45);
+  }
+}
+
+.hud-vol-link.is-active {
+  color: var(--klein);
+  border-color: rgba(0, 47, 167, 0.35);
+  background: rgba(0, 47, 167, 0.06);
+}
+
+.hud-header.is-dark .hud-vol-link.is-active {
+  color: #ffffff;
+  border-color: var(--klein-bright);
+  background: rgba(37, 88, 255, 0.22);
+}
+
+@media (max-width: 1220px) {
+  .hud-vols {
+    display: none;
+  }
 }
 
 .brand-dot {
@@ -477,6 +542,53 @@ main {
   grid-template-columns: 1.4fr 1fr;
   gap: 64px;
   align-items: end;
+}
+
+.curtain-vol-switch {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.curtain-vol-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 1px solid var(--line-dark);
+  color: var(--ink-light-muted);
+  text-decoration: none;
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  transition: all 0.25s ease;
+}
+
+.curtain-vol-link.is-current {
+  border-color: var(--klein-bright);
+  color: #ffffff;
+  background: rgba(0, 47, 167, 0.35);
+}
+
+@media (hover: hover) {
+  .curtain-vol-link:hover {
+    border-color: var(--klein-bright);
+    color: #ffffff;
+    background: rgba(0, 47, 167, 0.35);
+  }
+}
+
+a.vol-item {
+  text-decoration: none;
+  color: inherit;
+  transition: background 0.25s ease, opacity 0.25s ease;
+}
+
+@media (hover: hover) {
+  a.vol-item:hover {
+    opacity: 1;
+    background: rgba(0, 47, 167, 0.32);
+  }
 }
 
 .curtain-links {

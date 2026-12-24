@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>EIGEN // GALLERY — VOL. 03 微积分的流动本质</title>
+  <title>MATH // GALLERY — VOL. 03 微积分的流动本质</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+SC:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -15,7 +15,7 @@
   <div id="preloader" class="preloader" aria-hidden="true">
     <div class="preloader-inner">
       <div class="preloader-meta mono">
-        <span>EIGEN // MONOGRAPH VOL. 03</span>
+        <span>MATH // GALLERY · VOL. 03</span>
         <span id="preloader-lim">Δx → 1.500</span>
       </div>
       <div class="preloader-counter serif" id="preloader-count">000</div>
@@ -29,10 +29,18 @@
 
   <!-- Fixed Editorial Top Telemetry Bar -->
   <header class="hud-header">
-    <a href="#hero" class="brand" data-scroll-to="#hero">
-      <span class="brand-dot"></span>
-      <span class="mono brand-name">EIGEN // CALCULUS</span>
-    </a>
+    <div class="hud-left">
+      <a href="./index.html" class="brand" title="返回 MATH // GALLERY 总览大厅">
+        <span class="brand-dot"></span>
+        <span class="mono brand-name">MATH // GALLERY</span>
+      </a>
+      <nav class="hud-vols mono" aria-label="Exhibition Volumes">
+        <a href="./index.html" class="hud-vol-link">HALL</a>
+        <a href="./linear.html" class="hud-vol-link">01 LINEAR</a>
+        <a href="./linear.html#fourier" class="hud-vol-link">02 FOURIER</a>
+        <a href="./calculus.html" class="hud-vol-link is-active">03 CALCULUS</a>
+      </nav>
+    </div>
 
     <div class="hud-center mono">
       <span id="hud-section">01 / OVERTURE</span>
@@ -73,9 +81,10 @@
   <nav id="curtain-menu" class="curtain-menu" aria-hidden="true">
     <div class="curtain-grid">
       <div class="curtain-col-left">
-        <p class="mono label-klein-bright">EXHIBITION INDEX — VOL. 03 CALCULUS</p>
+        <p class="mono label-klein-bright">MATH // GALLERY — VOL. 03 CALCULUS</p>
         <div class="curtain-vol-switch mono">
-          <a href="./index.html" class="curtain-vol-link">VOL. 01 · LINEAR ALGEBRA</a>
+          <a href="./index.html" class="curtain-vol-link">HALL · 总览大厅</a>
+          <a href="./linear.html" class="curtain-vol-link">VOL. 01 · LINEAR ALGEBRA</a>
           <a href="./calculus.html" class="curtain-vol-link is-current">VOL. 03 · CALCULUS &amp; FLOW</a>
         </div>
         <ul class="curtain-links">
@@ -1023,7 +1032,7 @@
       <div class="colophon-inner">
         <div class="colophon-top">
           <div>
-            <p class="mono label-klein">EIGEN // GALLERY · MATHEMATICAL MONOGRAPH</p>
+            <p class="mono label-klein">MATH // GALLERY · MATHEMATICAL MONOGRAPH</p>
             <h2 class="serif colophon-title">
               万物都在流动，<br /><em>微积分听见了它的节拍。</em>
             </h2>
@@ -1034,11 +1043,16 @@
         </div>
         <div class="colophon-volumes mono">
           <a href="./index.html" class="vol-item">
+            <span>HUB</span>
+            <strong>GALLERY LOBBY</strong>
+            <em>ALL EXHIBITIONS →</em>
+          </a>
+          <a href="./linear.html" class="vol-item">
             <span>VOL. 01</span>
             <strong>LINEAR ALGEBRA</strong>
             <em>VISIT EXHIBITION →</em>
           </a>
-          <a href="./index.html#fourier" class="vol-item">
+          <a href="./linear.html#fourier" class="vol-item">
             <span>VOL. 02</span>
             <strong>FOURIER HARMONICS</strong>
             <em>VISIT EXHIBITION →</em>
@@ -1048,14 +1062,9 @@
             <strong>CALCULUS &amp; FLOW</strong>
             <em>NOW EXHIBITING (1:1)</em>
           </a>
-          <div class="vol-item">
-            <span>VOL. 04</span>
-            <strong>MANIFOLDS &amp; TOPOLOGY</strong>
-            <em>UPCOMING</em>
-          </div>
         </div>
         <div class="colophon-bottom mono">
-          <span>EIGEN // GALLERY — ZERO-DEPENDENCY VANILLA ES MODULES · WEBGL + CANVAS 2D</span>
+          <span>MATH // GALLERY — ZERO-DEPENDENCY VANILLA ES MODULES · WEBGL + CANVAS 2D</span>
           <span>120FPS DAMPED SCROLL · TEXTBOOK 1:1 REAL LIFE CURATION</span>
         </div>
       </div>

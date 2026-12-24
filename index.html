@@ -3,45 +3,54 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>EIGEN // GALLERY — 线性代数的几何本质</title>
+  <title>MATH // GALLERY — 交互式数学美学画廊</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+SC:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles/gallery.css" />
+  <link rel="stylesheet" href="./styles/hub.css" />
 </head>
-<body>
+<body class="hub-page">
   <!-- Opening Museum Curtain -->
   <div id="preloader" class="preloader" aria-hidden="true">
     <div class="preloader-inner">
       <div class="preloader-meta mono">
-        <span>EIGEN // MONOGRAPH VOL. 01</span>
-        <span id="preloader-det">det(I) = 1.000</span>
+        <span>MATH // GALLERY · CURATORIAL HUB</span>
+        <span>VOL. 01 — 03</span>
       </div>
       <div class="preloader-counter serif" id="preloader-count">000</div>
       <div class="preloader-bar"><span id="preloader-fill"></span></div>
-      <div class="preloader-sub mono">INITIALIZING LINEAR SPACE &amp; HOLOGRAPHIC FIELD</div>
+      <div class="preloader-sub mono">OPENING INTERACTIVE MATHEMATICS PAVILIONS</div>
     </div>
   </div>
 
-  <!-- Global Fixed Dynamic Noise Contour + Geometric Line Undercurrent -->
+  <!-- Global Fixed Dynamic Noise Contour Undercurrent -->
   <canvas id="contour-canvas" aria-hidden="true"></canvas>
 
   <!-- Fixed Editorial Top Telemetry Bar -->
   <header class="hud-header">
-    <a href="#hero" class="brand" data-scroll-to="#hero">
-      <span class="brand-dot"></span>
-      <span class="mono brand-name">EIGEN // GALLERY</span>
-    </a>
+    <div class="hud-left">
+      <a href="#hero" class="brand" data-scroll-to="#hero">
+        <span class="brand-dot"></span>
+        <span class="mono brand-name">MATH // GALLERY</span>
+      </a>
+      <nav class="hud-vols mono" aria-label="Exhibition Volumes">
+        <a href="./index.html" class="hud-vol-link is-active">HALL</a>
+        <a href="./linear.html" class="hud-vol-link">01 LINEAR</a>
+        <a href="./linear.html#fourier" class="hud-vol-link">02 FOURIER</a>
+        <a href="./calculus.html" class="hud-vol-link">03 CALCULUS</a>
+      </nav>
+    </div>
 
     <div class="hud-center mono">
-      <span id="hud-section">01 / OVERTURE</span>
+      <span id="hud-section">00 / LOBBY</span>
       <span class="hud-divider"></span>
-      <span id="hud-axis">AXIS: Y ↓</span>
+      <span>VOL. 01 — 03</span>
     </div>
 
     <div class="hud-right">
       <div class="hud-telemetry mono">
-        <span id="hud-velocity">v 0.00</span>
+        <span id="hud-velocity">v 0000</span>
         <span class="hud-sep">|</span>
         <span id="hud-progress">00%</span>
       </div>
@@ -68,52 +77,54 @@
     <div class="hud-progress-track"><div id="hud-progress-bar"></div></div>
   </header>
 
-  <!-- Fullscreen Lando-style Curtain Navigation Menu -->
+  <!-- Fullscreen Curtain Navigation Menu -->
   <nav id="curtain-menu" class="curtain-menu" aria-hidden="true">
     <div class="curtain-grid">
       <div class="curtain-col-left">
-        <p class="mono label-klein">EXHIBITION INDEX — VOL. 01</p>
+        <p class="mono label-klein-bright">MATH // GALLERY — PLATFORM DIRECTORY</p>
+        <div class="curtain-vol-switch mono">
+          <a href="./index.html" class="curtain-vol-link is-current">HALL · 总览大厅</a>
+          <a href="./linear.html" class="curtain-vol-link">VOL. 01 · LINEAR ALGEBRA</a>
+          <a href="./linear.html#fourier" class="curtain-vol-link">VOL. 02 · FOURIER</a>
+          <a href="./calculus.html" class="curtain-vol-link">VOL. 03 · CALCULUS &amp; FLOW</a>
+        </div>
         <ul class="curtain-links">
-          <li><button type="button" data-scroll-to="#hero"><span class="mono">01</span><span class="serif">Overture · 全息序章</span></button></li>
-          <li><button type="button" data-scroll-to="#manifesto"><span class="mono">02</span><span class="serif">Manifesto · 几何宣言</span></button></li>
-          <li><button type="button" data-scroll-to="#gallery-runway"><span class="mono">03</span><span class="serif">Exhibition → 横向展厅</span></button></li>
-          <li><button type="button" data-scroll-to="#sandbox"><span class="mono">04</span><span class="serif">Transform Lab · 自由实验室</span></button></li>
-          <li><button type="button" data-scroll-to="#fourier"><span class="mono">05</span><span class="serif">Vol. 02 · 傅里叶圆周之舞</span></button></li>
-          <li><a href="./calculus.html" style="display:flex;align-items:baseline;gap:24px;padding:22px 0;color:var(--klein-bright);text-decoration:none;"><span class="mono" style="font-size:12px;">06</span><span class="serif" style="font-size:clamp(1.8rem,3.6vw,3.2rem);font-weight:400;">Vol. 03 · 微积分的流动本质 →</span></a></li>
+          <li><a href="./linear.html" style="text-decoration:none;color:inherit;display:flex;align-items:baseline;gap:20px;padding:10px 0;"><span class="mono" style="font-size:12px;color:var(--klein-bright);">VOL.01</span><span class="serif" style="font-size:clamp(1.7rem,3.4vw,3rem);">Linear Algebra · 线性代数的几何本质</span></a></li>
+          <li><a href="./linear.html#fourier" style="text-decoration:none;color:inherit;display:flex;align-items:baseline;gap:20px;padding:10px 0;"><span class="mono" style="font-size:12px;color:var(--klein-bright);">VOL.02</span><span class="serif" style="font-size:clamp(1.7rem,3.4vw,3rem);">Fourier Harmonics · 傅里叶圆周之舞</span></a></li>
+          <li><a href="./calculus.html" style="text-decoration:none;color:inherit;display:flex;align-items:baseline;gap:20px;padding:10px 0;"><span class="mono" style="font-size:12px;color:var(--klein-bright);">VOL.03</span><span class="serif" style="font-size:clamp(1.7rem,3.4vw,3rem);">Calculus &amp; Flow · 微积分的流动本质</span></a></li>
         </ul>
       </div>
       <div class="curtain-col-right mono">
         <div class="curtain-spec">
-          <div class="spec-row"><span>SUBJECT</span><span>LINEAR ALGEBRA (ℝ² → ℝ²)</span></div>
+          <div class="spec-row"><span>PLATFORM</span><span>MATH // GALLERY</span></div>
+          <div class="spec-row"><span>EXHIBITIONS</span><span>3 OPEN · 16 INTERACTIVE PLATES</span></div>
           <div class="spec-row"><span>PIGMENT</span><span>IKB #002FA7 (KLEIN BLUE)</span></div>
-          <div class="spec-row"><span>PHYSICS</span><span>1 - exp(-λ · Δt) DAMPED</span></div>
-          <div class="spec-row"><span>TRAJECTORY</span><span>DESCEND ↓ → TRAVERSE → ↓</span></div>
+          <div class="spec-row"><span>ENGINE</span><span>ZERO-DEP WEBGL + CANVAS 2D · 120FPS</span></div>
         </div>
         <p class="curtain-quote serif">
-          “A matrix is not a cage of numbers; it is a choreography of space.”
+          “Mathematics is not a wall of symbols; it is an instrument of space, motion, and harmony.”
         </p>
       </div>
     </div>
   </nav>
 
-  <!-- Main Document Flow (Smooth Damped Scroll Target) -->
+  <!-- Main Document Flow -->
   <main id="smooth-content">
     <!-- =========================================================
-         ACT I · MONUMENTAL HOLOGRAPHIC HERO (VERTICAL)
+         ACT I · CURATORIAL LOBBY HERO
          ========================================================= -->
     <section id="hero" class="hero">
       <div class="hero-frame">
-        <!-- Architectural Corner Telemetry -->
         <div class="hero-corner top-left mono">
-          <span>FIG. 00 / EIGEN-POLYHEDRON</span>
-          <span>T(u + v) = T(u) + T(v)</span>
+          <span>PLATFORM / CURATORIAL LOBBY</span>
+          <span>LINEAR · FOURIER · CALCULUS</span>
         </div>
         <div class="hero-corner top-right mono">
-          <span>SPACE: ℝ³ HOLOGRAPHIC FIELD</span>
+          <span>SPACE: ℝⁿ INTERACTIVE ARCHIVE</span>
           <span id="hero-cursor-coord">x: +0.00  y: +0.00</span>
         </div>
 
-        <!-- Centerpiece 3D WebGL2 Holographic Sculpture -->
+        <!-- Centerpiece 3D WebGL Holographic Sculpture -->
         <div class="hero-holo-stage">
           <canvas id="hologram-canvas"></canvas>
           <div class="holo-reticle" aria-hidden="true">
@@ -123,645 +134,209 @@
           </div>
         </div>
 
-        <!-- Monumental Editorial Typography Overlay -->
+        <!-- Monumental Editorial Title -->
         <div class="hero-typography">
-          <div class="hero-kicker mono">
-            <span class="klein-pill">VOL. 01</span>
-            <span>MATHEMATICAL AESTHETICS &amp; GEOMETRIC INTUITION</span>
+          <div class="hero-eyebrow mono">
+            <span class="tag-klein">ARCHIVE</span>
+            <span>INTERACTIVE MATHEMATICAL MUSEUM · SOLEMN PLAY</span>
           </div>
-          <h1 class="hero-title">
-            <span class="title-line">
-              <span class="serif-display">EIGEN</span>
-              <span class="serif-italic klein-text">Space</span>
-            </span>
-            <span class="title-sub-cn">线性代数的几何本质</span>
+          <h1 class="hero-title serif">
+            <span class="title-line">MATH <em>Gallery</em></span>
+            <span class="title-line title-cn">可触摸的数学美学画廊</span>
           </h1>
-          <div class="hero-bottom-row">
-            <p class="hero-lead">
-              忘掉机械的「左行乘右列」与繁琐笔算。在这里，矩阵不再是枯燥的表格，而是整个空间被拉伸、旋转、剪切与坍缩的精密乐谱。
-            </p>
-            <div class="hero-actions">
-              <button type="button" class="btn-klein mono" data-scroll-to="#gallery-runway">
-                ENTER EXHIBITION →
-              </button>
-              <button type="button" class="btn-outline mono" data-scroll-to="#sandbox">
-                TRANSFORM LAB
-              </button>
-            </div>
+        </div>
+
+        <div class="hero-footer">
+          <p class="hero-lead">
+            跳过枯燥的符号背诵与机械笔算。推开每一座展馆，用指尖直接拖拽空间基向量、手绘傅里叶圆轮、校准瞬时切线与微分流场——亲手触摸数学最纯粹的几何直觉。
+          </p>
+          <div class="hero-cta-row">
+            <button type="button" class="btn-klein mono" data-scroll-to="#exhibitions">
+              <span>EXPLORE HALLS</span>
+              <span>↓</span>
+            </button>
+            <a href="./linear.html" class="btn-outline mono" style="text-decoration:none;">
+              ENTER VOL. 01
+            </a>
+            <a href="./calculus.html" class="btn-outline mono" style="text-decoration:none;">
+              ENTER VOL. 03
+            </a>
           </div>
         </div>
 
-        <!-- Scroll Cue -->
-        <div class="hero-scroll-cue mono">
-          <span>SCROLL TO DESCEND</span>
+        <div class="scroll-cue mono">
+          <span>SCROLL TO ENTER GALLERY</span>
           <div class="scroll-line"><i></i></div>
         </div>
       </div>
     </section>
 
     <!-- =========================================================
-         ACT II · EDITORIAL MANIFESTO (DARK OBSIDIAN CONTRAST BAND)
+         ACT II · EXHIBITION HALLS DIRECTORY (VOL. 01 — VOL. 04)
          ========================================================= -->
-    <section id="manifesto" class="manifesto">
-      <div class="manifesto-inner">
-        <div class="manifesto-header">
-          <span class="mono label-klein-bright">02 / CURATORIAL MANIFESTO</span>
-          <h2 class="manifesto-headline serif">
-            计算属于机器，<br />
-            <em>直觉属于人类。</em>
-          </h2>
-        </div>
-
-        <div class="manifesto-spread">
-          <!-- Left: Struck-through mechanical arithmetic -->
-          <div class="manifesto-card arithmetic-card">
-            <div class="card-tag mono">THE TEXTBOOK ILLUSION</div>
-            <div class="struck-formula mono">
-              <div class="formula-row">c₁₁ = a₁₁b₁₁ + a₁₂b₂₁ + a₁₃b₃₁</div>
-              <div class="formula-row">det(A) = Σ sgn(σ) ∏ aᵢ,σ(ᵢ)</div>
-              <div class="formula-row">R₂ ← R₂ − (a₂₁/a₁₁)R₁</div>
-            </div>
-            <p class="card-desc">
-              传统教材把矩阵乘法压缩成枯燥的行列点积，把行列式简化为冗长的展开式——这些重复运算 MATLAB 只需 0.001 毫秒就能算出，却让无数人错过了线性代数最震撼的几何灵魂。
-            </p>
-          </div>
-
-          <!-- Right: Living geometric truth -->
-          <div class="manifesto-card geometry-card">
-            <div class="card-tag mono">THE GEOMETRIC ESSENCE</div>
-            <div class="essence-grid">
-              <div class="essence-item">
-                <span class="mono klein-index">01</span>
-                <div>
-                  <h3>基向量即坐标系</h3>
-                  <p>只要知道 <span class="mono">î</span> 与 <span class="mono">ĵ</span> 落向何处，整个二维空间的命运便已尘埃落定。</p>
-                </div>
-              </div>
-              <div class="essence-item">
-                <span class="mono klein-index">02</span>
-                <div>
-                  <h3>矩阵即空间形变</h3>
-                  <p>矩阵的两列不是任意数字，而是变换后新基向量的精确落点坐标。</p>
-                </div>
-              </div>
-              <div class="essence-item">
-                <span class="mono klein-index">03</span>
-                <div>
-                  <h3>行列式即面积呼吸</h3>
-                  <p>正负决定空间是否翻面，数值刻画面积缩放，归零意味着维度坍缩。</p>
-                </div>
-              </div>
-              <div class="essence-item">
-                <span class="mono klein-index">04</span>
-                <div>
-                  <h3>特征向量即不变之轴</h3>
-                  <p>在万物旋转偏折的洪流里，唯有特征方向始终坚守自身所在的直线。</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="manifesto-transition mono">
-          <span>NEXT PHASE: HORIZONTAL EXHIBITION CORRIDOR</span>
-          <span class="transition-arrow">↓ TURNS INTO →</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- =========================================================
-         ACT III · PINNED HORIZONTAL GALLERY (先往下 → 再往右)
-         ========================================================= -->
-    <section id="gallery-runway" class="gallery-runway">
-      <div class="gallery-sticky">
-        <div class="gallery-topbar mono">
-          <div class="gallery-topbar-left">
-            <span class="klein-dot-sm"></span>
-            <span>03 / LINEAR ALGEBRA EXHIBITION CORRIDOR</span>
-          </div>
-          <div class="gallery-topbar-right">
-            <div class="calibration-pips" id="calibration-pips" title="Spatial Calibrations Discovered">
-              <span class="pip-label">DISCOVERY</span>
-              <i class="pip" data-pip="1"></i>
-              <i class="pip" data-pip="2"></i>
-              <i class="pip" data-pip="3"></i>
-              <i class="pip" data-pip="4"></i>
-              <i class="pip" data-pip="5"></i>
-              <i class="pip" data-pip="6"></i>
-            </div>
-            <span id="gallery-plate-indicator">PLATE 01 / 06</span>
-          </div>
-        </div>
-
-        <!-- Horizontal Translating Track -->
-        <div id="gallery-track" class="gallery-track">
-          <!-- PLATE 01: BASIS & SPAN -->
-          <article class="plate" data-plate="01" id="plate-el-1">
-            <div class="plate-editorial">
-              <div>
-                <div class="plate-meta mono">
-                  <span class="plate-num">PLATE 01</span>
-                  <span>BASIS &amp; SPAN</span>
-                </div>
-                <h2 class="plate-title serif">
-                  空间的编织<br /><em>Basis &amp; Span</em>
-                </h2>
-              </div>
-
-              <div class="calibration-card" id="calib-card-1">
-                <div class="calib-head mono">
-                  <span class="calib-tag">CALIBRATION 01</span>
-                  <span class="calib-state" data-calib-state>AWAITING</span>
-                </div>
-                <p class="calib-prompt">
-                  直接拖动右侧的<strong class="klein-text">蓝箭头</strong>或<strong class="crimson-text">红箭头</strong>，试着让整个二维网格<strong>坍缩成一条直线</strong>。
-                </p>
-                <div class="calib-epiphany" data-calib-epiphany>
-                  <span class="mono klein-text">EPIPHANY · 维度坍缩</span>
-                  <p>当两个基向量共线，它们再也撑不起二维平面——这就是教材里晦涩的「线性相关」。</p>
-                </div>
-              </div>
-
-              <div class="plate-telemetry mono" id="telemetry-plate-1">
-                <div class="tele-box">
-                  <span class="tele-label">î (COL 1)</span>
-                  <span class="tele-val klein-text" data-field="i">[1.20, 0.20]</span>
-                </div>
-                <div class="tele-box">
-                  <span class="tele-label">ĵ (COL 2)</span>
-                  <span class="tele-val crimson-text" data-field="j">[0.40, 1.10]</span>
-                </div>
-                <div class="tele-box">
-                  <span class="tele-label">DIMENSION</span>
-                  <span class="tele-val" data-field="rank">DIM 2 · ℝ²</span>
-                </div>
-              </div>
-
-              <details class="def-drawer">
-                <summary class="mono"><span>DEF. 数学注脚</span><i>+</i></summary>
-                <p>二维空间的所有点都可由两个不共线的基向量线性组合 <em>a·î + b·ĵ</em> 到达；一旦共线，张成空间（Span）的秩（Rank）从 2 降为 1。</p>
-              </details>
-
-              <div class="plate-presets mono">
-                <button type="button" data-plate-preset="1:standard">RESET I</button>
-                <button type="button" data-plate-preset="1:oblique">OBLIQUE</button>
-                <button type="button" data-plate-preset="1:collapse">SHOW COLLAPSE</button>
-              </div>
-            </div>
-            <div class="plate-canvas-wrap">
-              <canvas class="la-canvas" id="canvas-plate-1" data-mode="basis"></canvas>
-              <div class="canvas-caption mono">DRAG î &amp; ĵ HANDLES · MAGNETIC DETENT ACTIVE</div>
-            </div>
-          </article>
-
-          <!-- PLATE 02: MATRIX AS TRANSFORMATION -->
-          <article class="plate" data-plate="02" id="plate-el-2">
-            <div class="plate-editorial">
-              <div>
-                <div class="plate-meta mono">
-                  <span class="plate-num">PLATE 02</span>
-                  <span>MATRIX AS MAP</span>
-                </div>
-                <h2 class="plate-title serif">
-                  矩阵即落点<br /><em>Columns Are Destiny</em>
-                </h2>
-              </div>
-
-              <div class="calibration-card" id="calib-card-2">
-                <div class="calib-head mono">
-                  <span class="calib-tag">CALIBRATION 02</span>
-                  <span class="calib-state" data-calib-state>AWAITING</span>
-                </div>
-                <p class="calib-prompt">
-                  将<strong class="klein-text">蓝箭头</strong>拖入上方蓝十字准星 <span class="mono">(0, 1)</span>，将<strong class="crimson-text">红箭头</strong>拖入左侧红准星 <span class="mono">(-1, 0)</span>，完成一次 <strong>90° 逆时针旋转</strong>。
-                </p>
-                <div class="calib-epiphany" data-calib-epiphany>
-                  <span class="mono klein-text">EPIPHANY · 列即基向量</span>
-                  <p>你刚亲手写出了 90° 旋转矩阵 [[0, −1], [1, 0]]——矩阵的两列其实就是新基向量的坐标。</p>
-                </div>
-              </div>
-
-              <div class="matrix-live-card mono" id="telemetry-plate-2">
-                <span class="matrix-label">A =</span>
-                <div class="matrix-bracket">
-                  <div class="matrix-col klein-text">
-                    <span data-field="a">1.00</span>
-                    <span data-field="c">0.00</span>
-                  </div>
-                  <div class="matrix-col crimson-text">
-                    <span data-field="b">0.80</span>
-                    <span data-field="d">1.00</span>
-                  </div>
-                </div>
-                <div class="matrix-note">
-                  <div>← col 1: î</div>
-                  <div>← col 2: ĵ</div>
-                </div>
-              </div>
-
-              <details class="def-drawer">
-                <summary class="mono"><span>DEF. 数学注脚</span><i>+</i></summary>
-                <p>线性变换保持网格平行且等距，因此只要记录变换后 <em>î</em> 和 <em>ĵ</em> 的落点坐标并排成两列，就完全锁定了整个空间中任意向量的去向。</p>
-              </details>
-
-              <div class="plate-presets mono">
-                <button type="button" data-plate-preset="2:shear">SHEAR</button>
-                <button type="button" data-plate-preset="2:rotate45">ROTATE 45°</button>
-                <button type="button" data-plate-preset="2:scale">SCALE</button>
-              </div>
-            </div>
-            <div class="plate-canvas-wrap">
-              <canvas class="la-canvas" id="canvas-plate-2" data-mode="matrix"></canvas>
-              <div class="canvas-caption mono">ALIGN VECTORS WITH OPTICAL RETICLES</div>
-            </div>
-          </article>
-
-          <!-- PLATE 03: DETERMINANT -->
-          <article class="plate" data-plate="03" id="plate-el-3">
-            <div class="plate-editorial">
-              <div>
-                <div class="plate-meta mono">
-                  <span class="plate-num">PLATE 03</span>
-                  <span>SIGNED AREA</span>
-                </div>
-                <h2 class="plate-title serif">
-                  行列式的呼吸<br /><em>Signed Area Scale</em>
-                </h2>
-              </div>
-
-              <div class="calibration-card" id="calib-card-3">
-                <div class="calib-head mono">
-                  <span class="calib-tag">CALIBRATION 03</span>
-                  <span class="calib-state" data-calib-state>AWAITING</span>
-                </div>
-                <p class="calib-prompt">
-                  试着把<strong class="klein-text">蓝箭头</strong>拖到<strong class="crimson-text">红箭头</strong>的另一侧，把整张平面像纸一样<strong>翻转过来</strong>。
-                </p>
-                <div class="calib-epiphany" data-calib-epiphany>
-                  <span class="mono klein-text">EPIPHANY · 负行列式即翻面</span>
-                  <p>阴影转为警示红的那一刻 det(A) &lt; 0：数值决定面积缩放倍数，正负号决定空间的朝向是否翻转。</p>
-                </div>
-              </div>
-
-              <div class="plate-telemetry mono" id="telemetry-plate-3">
-                <div class="tele-box wide">
-                  <span class="tele-label">DETERMINANT det(A)</span>
-                  <span class="tele-val big-det klein-text" data-field="det">+1.50</span>
-                </div>
-                <div class="tele-box wide">
-                  <span class="tele-label">ORIENTATION</span>
-                  <span class="tele-val" data-field="orient">PRESERVED (+)</span>
-                </div>
-              </div>
-
-              <details class="def-drawer">
-                <summary class="mono"><span>DEF. 数学注脚</span><i>+</i></summary>
-                <p>单位正方形的面积是 1，变换后阴影平行四边形的有向面积就是行列式 det(A) = ad − bc；面积压扁为 0 时，变换不可逆。</p>
-              </details>
-
-              <div class="plate-presets mono">
-                <button type="button" data-plate-preset="3:expand">EXPAND (×2.25)</button>
-                <button type="button" data-plate-preset="3:flip">FLIP (−1)</button>
-                <button type="button" data-plate-preset="3:zero">ZERO (0)</button>
-              </div>
-            </div>
-            <div class="plate-canvas-wrap">
-              <canvas class="la-canvas" id="canvas-plate-3" data-mode="determinant"></canvas>
-              <div class="canvas-caption mono">SHADED AREA = |det(A)| · CROSS OVER TO FLIP</div>
-            </div>
-          </article>
-
-          <!-- PLATE 04: EIGENVECTORS -->
-          <article class="plate" data-plate="04" id="plate-el-4">
-            <div class="plate-editorial">
-              <div>
-                <div class="plate-meta mono">
-                  <span class="plate-num">PLATE 04</span>
-                  <span>INVARIANT AXES</span>
-                </div>
-                <h2 class="plate-title serif">
-                  不动之轴<br /><em>Eigen-Directions</em>
-                </h2>
-              </div>
-
-              <div class="calibration-card" id="calib-card-4">
-                <div class="calib-head mono">
-                  <span class="calib-tag">CALIBRATION 04</span>
-                  <span class="calib-state" data-calib-state>AWAITING</span>
-                </div>
-                <p class="calib-prompt">
-                  虚线是空间里<strong>只伸缩、不偏转</strong>的神秘轴线。试着旋转拖拽基向量，让<strong>所有实特征虚线彻底消失</strong>。
-                </p>
-                <div class="calib-epiphany" data-calib-epiphany>
-                  <span class="mono klein-text">EPIPHANY · 跃入复平面</span>
-                  <p>纯旋转中没有任何实向量能留在原直线上——这正是特征值变成「复数」的几何真相。</p>
-                </div>
-              </div>
-
-              <div class="plate-telemetry mono" id="telemetry-plate-4">
-                <div class="tele-box">
-                  <span class="tele-label">λ₁</span>
-                  <span class="tele-val klein-text" data-field="l1">1.87</span>
-                </div>
-                <div class="tele-box">
-                  <span class="tele-label">λ₂</span>
-                  <span class="tele-val" data-field="l2">0.63</span>
-                </div>
-                <div class="tele-box">
-                  <span class="tele-label">REAL AXES</span>
-                  <span class="tele-val" data-field="eigStatus">2 REAL AXES</span>
-                </div>
-              </div>
-
-              <details class="def-drawer">
-                <summary class="mono"><span>DEF. 数学注脚</span><i>+</i></summary>
-                <p>满足 Av = λv 的非零向量称为特征向量，它所在直线在变换中保持不变，伸缩倍数 λ 即特征值。</p>
-              </details>
-
-              <div class="plate-presets mono">
-                <button type="button" data-plate-preset="4:squeeze">SQUEEZE (2)</button>
-                <button type="button" data-plate-preset="4:shear">SHEAR (1)</button>
-                <button type="button" data-plate-preset="4:rotate">ROTATE (0)</button>
-              </div>
-            </div>
-            <div class="plate-canvas-wrap">
-              <canvas class="la-canvas" id="canvas-plate-4" data-mode="eigen"></canvas>
-              <div class="canvas-caption mono">DASHED RAYS = INVARIANT EIGEN-AXES</div>
-            </div>
-          </article>
-
-          <!-- PLATE 05: MATRIX COMPOSITION (AB != BA) -->
-          <article class="plate" data-plate="05" id="plate-el-5">
-            <div class="plate-editorial">
-              <div>
-                <div class="plate-meta mono">
-                  <span class="plate-num">PLATE 05</span>
-                  <span>COMPOSITION · AB ≠ BA</span>
-                </div>
-                <h2 class="plate-title serif">
-                  非交换舞步<br /><em>Order Matters</em>
-                </h2>
-              </div>
-
-              <div class="calibration-card" id="calib-card-5">
-                <div class="calib-head mono">
-                  <span class="calib-tag">CALIBRATION 05</span>
-                  <span class="calib-state" data-calib-state>AWAITING</span>
-                </div>
-                <p class="calib-prompt">
-                  点击下方 <strong>SWAP ORDER</strong> 交换「旋转 90°」与「水平剪切」的先后顺序，对比克莱因蓝实影与红色虚线幽灵的最终分歧。
-                </p>
-                <div class="calib-epiphany" data-calib-epiphany>
-                  <span class="mono klein-text">EPIPHANY · 矩阵乘法不交换</span>
-                  <p>先转后切 vs 先切后转，落点截然不同——这就是 AB ≠ BA 的几何真相，无需死记法则。</p>
-                </div>
-              </div>
-
-              <div class="compose-order-bar mono">
-                <span class="order-chip active" id="compose-seq-label">ORDER: ROTATE 90° → SHEAR X</span>
-                <span class="order-formula" id="compose-formula">S · R</span>
-              </div>
-
-              <details class="def-drawer">
-                <summary class="mono"><span>DEF. 数学注脚</span><i>+</i></summary>
-                <p>矩阵乘积 BA 代表“先施加变换 A，再施加变换 B”的复合几何动作。从右向左读，先后顺序一旦互换，空间命运往往完全不同。</p>
-              </details>
-
-              <div class="plate-presets mono">
-                <button type="button" id="btn-compose-swap" class="btn-inline-klein">⇄ SWAP ORDER</button>
-                <button type="button" id="btn-compose-play">▶ PLAY TWO-STEP</button>
-              </div>
-            </div>
-            <div class="plate-canvas-wrap">
-              <canvas class="la-canvas" id="canvas-plate-5" data-mode="compose"></canvas>
-              <div class="canvas-caption mono">BLUE = ACTIVE ORDER · RED DASHED = REVERSE ORDER</div>
-            </div>
-          </article>
-
-          <!-- PLATE 06: 3D LATTICE COLLAPSE (R^3 -> R^3 WebGL) -->
-          <article class="plate" data-plate="06" id="plate-el-6">
-            <div class="plate-editorial">
-              <div>
-                <div class="plate-meta mono">
-                  <span class="plate-num">PLATE 06</span>
-                  <span>3D RANK COLLAPSE · ℝ³</span>
-                </div>
-                <h2 class="plate-title serif">
-                  三维降维打击<br /><em>3D Volume Collapse</em>
-                </h2>
-              </div>
-
-              <div class="calibration-card" id="calib-card-6">
-                <div class="calib-head mono">
-                  <span class="calib-tag">CALIBRATION 06</span>
-                  <span class="calib-state" data-calib-state>AWAITING</span>
-                </div>
-                <p class="calib-prompt">
-                  拖动下方滑块将三维晶格立方体<strong>压扁成一片平面（Rank 2）或一条直线（Rank 1）</strong>，右侧画布可自由拖拽旋转视角。
-                </p>
-                <div class="calib-epiphany" data-calib-epiphany>
-                  <span class="mono klein-text">EPIPHANY · 体积归零</span>
-                  <p>三维行列式就是体积缩放倍数。当秩从 3 跌落到 2 或 1，整个三维宇宙被压成了零体积的薄片。</p>
-                </div>
-              </div>
-
-              <div class="lattice-slider-box mono">
-                <div class="lattice-slider-head">
-                  <span>DIMENSIONAL COLLAPSE</span>
-                  <span id="lattice-rank-val" class="klein-text">RANK 3 · VOLUME 1.00</span>
-                </div>
-                <input id="lattice-collapse-slider" type="range" min="0" max="2" step="0.01" value="0" />
-              </div>
-
-              <details class="def-drawer">
-                <summary class="mono"><span>DEF. 数学注脚</span><i>+</i></summary>
-                <p>3×3 矩阵的秩（Rank）决定了变换后三维空间的存活维度：Rank 3 保持体积，Rank 2 压成平面，Rank 1 坍缩成直线。</p>
-              </details>
-
-              <div class="plate-presets mono">
-                <button type="button" data-lattice-preset="0">RANK 3 (CUBE)</button>
-                <button type="button" data-lattice-preset="1">RANK 2 (PLANE)</button>
-                <button type="button" data-lattice-preset="2">RANK 1 (LINE)</button>
-              </div>
-            </div>
-            <div class="plate-canvas-wrap">
-              <canvas class="la-canvas" id="canvas-plate-6"></canvas>
-              <div class="canvas-caption mono">WEBGL ℝ³ · DRAG TO ORBIT 3D LATTICE</div>
-            </div>
-          </article>
-        </div>
-
-        <!-- Horizontal Museum Rail Progress -->
-        <div class="gallery-rail">
-          <div class="rail-track"><div id="gallery-rail-fill" class="rail-fill"></div></div>
-          <div class="rail-footer">
-            <div class="rail-labels mono">
-              <button type="button" class="rail-btn" data-rail-jump="0">01 BASIS</button>
-              <button type="button" class="rail-btn" data-rail-jump="1">02 MATRIX</button>
-              <button type="button" class="rail-btn" data-rail-jump="2">03 DET</button>
-              <button type="button" class="rail-btn" data-rail-jump="3">04 EIGEN</button>
-              <button type="button" class="rail-btn" data-rail-jump="4">05 AB≠BA</button>
-              <button type="button" class="rail-btn" data-rail-jump="5">06 3D RANK</button>
-            </div>
-            <div class="rail-stepper mono" aria-label="Gallery Plate Navigation">
-              <button type="button" id="rail-prev" class="rail-step-btn" aria-label="Previous Plate">←</button>
-              <button type="button" id="rail-next" class="rail-step-btn" aria-label="Next Plate">→</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- =========================================================
-         ACT IV · VERTICAL RESOLUTION: TRANSFORM LAB SANDBOX
-         ========================================================= -->
-    <section id="sandbox" class="sandbox">
-      <div class="sandbox-inner">
-        <div class="sandbox-header">
+    <section id="exhibitions" class="hub-halls">
+      <div class="hub-halls-inner">
+        <div class="hub-section-head">
           <div>
-            <span class="mono label-klein">04 / INTERACTIVE LABORATORY</span>
-            <h2 class="sandbox-title serif">Transform Lab · <em>自由空间实验台</em></h2>
+            <span class="mono label-klein">01 / CURATED EXHIBITION HALLS</span>
+            <h2 class="hub-section-title serif">常设展馆 · <em>Volumes</em></h2>
           </div>
-          <p class="sandbox-sub">
-            输入任意 2×2 矩阵，或直接拖拽画布中的基向量，拖动时间轴 <span class="mono">t ∈ [0, 1]</span> 慢放空间从单位阵 <span class="mono">I</span> 连续形变至 <span class="mono">A</span> 的全过程。
+          <p class="hub-section-sub">
+            全站统一克莱因蓝建筑视觉、精密声学与 120fps 交互引擎。选择任意卷册步入对应展厅，所有展馆均可由顶栏随时自由切换。
           </p>
         </div>
 
-        <div class="sandbox-grid">
-          <div class="sandbox-stage">
-            <canvas id="sandbox-canvas" class="la-canvas"></canvas>
-            <div class="sandbox-overlay-badge mono">
-              <span id="sandbox-t-badge">t = 1.00</span>
-              <span>·</span>
-              <span>UNIT CIRCLE + UNIT SQUARE + EIGEN-AXES</span>
+        <div class="hall-grid">
+          <!-- VOL. 01: LINEAR ALGEBRA -->
+          <a href="./linear.html" class="hall-card">
+            <div class="hall-card-top mono">
+              <span class="hall-vol-tag">VOL. 01 · OPEN</span>
+              <span>6 PLATES + LAB</span>
+            </div>
+            <div class="hall-blueprint" aria-hidden="true">
+              <svg viewBox="0 0 360 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <g stroke="rgba(11,14,21,0.09)" stroke-width="1">
+                  <path d="M40 135 L140 15 M90 135 L190 15 M140 135 L240 15 M190 135 L290 15 M240 135 L340 15" />
+                  <path d="M25 115 L335 75 M25 80 L335 40 M25 45 L335 5" />
+                </g>
+                <polygon points="150,95 235,84 265,42 180,53" fill="rgba(0,47,167,0.12)" stroke="#002FA7" stroke-width="1.2" />
+                <line x1="150" y1="95" x2="235" y2="84" stroke="#002FA7" stroke-width="2.4" />
+                <circle cx="235" cy="84" r="4.5" fill="#ffffff" stroke="#002FA7" stroke-width="2" />
+                <line x1="150" y1="95" x2="180" y2="53" stroke="#C42847" stroke-width="2.4" />
+                <circle cx="180" cy="53" r="4.5" fill="#ffffff" stroke="#C42847" stroke-width="2" />
+                <circle cx="150" cy="95" r="3" fill="#0B0E15" />
+              </svg>
+            </div>
+            <div class="hall-card-body">
+              <h3 class="hall-title serif">线性代数的几何本质<br /><em>Linear Algebra</em></h3>
+              <p class="hall-desc">
+                拖拽基向量 î 与 ĵ，直观感受张成空间、矩阵变换、行列式面积缩放与翻转、特征向量不动轴、非交换组合及 3D 晶格降维坍缩。
+              </p>
+            </div>
+            <div class="hall-card-foot mono">
+              <span class="hall-specs">ℝ² → ℝ³ · TRANSFORM LAB</span>
+              <span class="hall-enter">ENTER HALL →</span>
+            </div>
+          </a>
+
+          <!-- VOL. 03: CALCULUS & FLOW -->
+          <a href="./calculus.html" class="hall-card">
+            <div class="hall-card-top mono">
+              <span class="hall-vol-tag">VOL. 03 · OPEN</span>
+              <span>10 PLATES (1:1) + 2 LABS</span>
+            </div>
+            <div class="hall-blueprint" aria-hidden="true">
+              <svg viewBox="0 0 360 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <line x1="24" y1="118" x2="336" y2="118" stroke="rgba(11,14,21,0.18)" stroke-width="1" />
+                <g fill="rgba(0,47,167,0.13)" stroke="rgba(0,47,167,0.35)" stroke-width="0.9">
+                  <rect x="64" y="88" width="22" height="30" />
+                  <rect x="86" y="72" width="22" height="46" />
+                  <rect x="108" y="56" width="22" height="62" />
+                  <rect x="130" y="45" width="22" height="73" />
+                  <rect x="152" y="42" width="22" height="76" />
+                </g>
+                <path d="M36 112 C95 104, 128 36, 178 42 C228 48, 260 96, 326 30" stroke="#0B0E15" stroke-width="2" />
+                <line x1="168" y1="86" x2="318" y2="32" stroke="#C42847" stroke-width="1.6" stroke-dasharray="4 3" />
+                <line x1="186" y1="68" x2="310" y2="24" stroke="#002FA7" stroke-width="2" />
+                <circle cx="248" cy="46" r="5" fill="#ffffff" stroke="#002FA7" stroke-width="2.2" />
+              </svg>
+            </div>
+            <div class="hall-card-body">
+              <h3 class="hall-title serif">微积分的流动本质<br /><em>Calculus &amp; Flow</em></h3>
+              <p class="hall-desc">
+                严格 1:1 书面理论 × 现实工程双镜策展：极限与测速、极值与易拉罐、黎曼和与里程、微积分基本定理与水库洪峰、泰勒展开与自动驾驶。
+              </p>
+            </div>
+            <div class="hall-card-foot mono">
+              <span class="hall-specs">FLUX LAB · PHASE FLOW ODE</span>
+              <span class="hall-enter">ENTER HALL →</span>
+            </div>
+          </a>
+
+          <!-- VOL. 02: FOURIER HARMONICS (DARK PAVILION) -->
+          <a href="./linear.html#fourier" class="hall-card is-dark">
+            <div class="hall-card-top mono">
+              <span class="hall-vol-tag">VOL. 02 · DARK PAVILION</span>
+              <span>REAL-TIME DFT</span>
+            </div>
+            <div class="hall-blueprint" aria-hidden="true">
+              <svg viewBox="0 0 360 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <line x1="20" y1="75" x2="340" y2="75" stroke="rgba(243,244,246,0.08)" stroke-width="1" />
+                <line x1="180" y1="10" x2="180" y2="140" stroke="rgba(243,244,246,0.08)" stroke-width="1" />
+                <circle cx="180" cy="75" r="46" stroke="rgba(59,123,255,0.45)" stroke-width="1.2" />
+                <line x1="180" y1="75" x2="218" y2="49" stroke="rgba(168,197,255,0.7)" stroke-width="1.2" />
+                <circle cx="218" cy="49" r="20" stroke="rgba(59,123,255,0.55)" stroke-width="1.1" />
+                <line x1="218" y1="49" x2="234" y2="61" stroke="rgba(168,197,255,0.8)" stroke-width="1.1" />
+                <circle cx="234" cy="61" r="8" stroke="rgba(243,244,246,0.35)" stroke-width="1" />
+                <path d="M122 75 C122 40, 238 40, 238 75 C238 110, 122 110, 122 75 Z" stroke="#2558FF" stroke-width="2" />
+                <circle cx="241" cy="64" r="3.5" fill="#ffffff" />
+              </svg>
+            </div>
+            <div class="hall-card-body">
+              <h3 class="hall-title serif">傅里叶圆周之舞<br /><em>Fourier Harmonics</em></h3>
+              <p class="hall-desc">
+                在深曜石暗馆中用鼠标、手指或 Apple Pencil 随手画下任意闭合曲线，瞬间计算离散傅里叶变换（DFT），看旋转圆轮如何编织万物轮廓。
+              </p>
+            </div>
+            <div class="hall-card-foot mono">
+              <span class="hall-specs">EPICYCLES · FREEHAND &amp; PENCIL</span>
+              <span class="hall-enter">ENTER PAVILION →</span>
+            </div>
+          </a>
+
+          <!-- VOL. 04: UPCOMING -->
+          <div class="hall-card is-upcoming" aria-disabled="true">
+            <div class="hall-card-top mono">
+              <span class="hall-vol-tag">VOL. 04 · UPCOMING</span>
+              <span>IN CURATION</span>
+            </div>
+            <div class="hall-blueprint" aria-hidden="true">
+              <svg viewBox="0 0 360 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <ellipse cx="180" cy="75" rx="92" ry="42" stroke="rgba(11,14,21,0.22)" stroke-width="1.2" stroke-dasharray="4 4" />
+                <ellipse cx="180" cy="75" rx="46" ry="20" stroke="rgba(0,47,167,0.38)" stroke-width="1.2" />
+                <path d="M112 75 C135 55, 225 55, 248 75" stroke="rgba(11,14,21,0.28)" stroke-width="1.2" />
+                <path d="M126 71 C146 86, 214 86, 234 71" stroke="rgba(11,14,21,0.22)" stroke-width="1.2" />
+              </svg>
+            </div>
+            <div class="hall-card-body">
+              <h3 class="hall-title serif">概率与拓扑流形<br /><em>Probability &amp; Topology</em></h3>
+              <p class="hall-desc">
+                下一座常设展馆筹备中——大数定律的秩序涌现、贝叶斯信念更新，以及连续形变下的拓扑不变量。
+              </p>
+            </div>
+            <div class="hall-card-foot mono">
+              <span class="hall-specs">CURATING NEXT VOLUME</span>
+              <span class="hall-enter">COMING SOON</span>
             </div>
           </div>
-
-          <aside class="sandbox-deck">
-            <div class="deck-section">
-              <div class="deck-label mono">MATRIX INPUT  A = [ î  ĵ ]</div>
-              <div class="matrix-editor">
-                <div class="mat-input-group">
-                  <label class="mono klein-text" for="mat-a">a₁₁ (îₓ)</label>
-                  <input id="mat-a" type="number" step="0.1" value="1.4" />
-                </div>
-                <div class="mat-input-group">
-                  <label class="mono crimson-text" for="mat-b">a₁₂ (ĵₓ)</label>
-                  <input id="mat-b" type="number" step="0.1" value="0.6" />
-                </div>
-                <div class="mat-input-group">
-                  <label class="mono klein-text" for="mat-c">a₂₁ (îᵧ)</label>
-                  <input id="mat-c" type="number" step="0.1" value="-0.3" />
-                </div>
-                <div class="mat-input-group">
-                  <label class="mono crimson-text" for="mat-d">a₂₂ (ĵᵧ)</label>
-                  <input id="mat-d" type="number" step="0.1" value="1.2" />
-                </div>
-              </div>
-            </div>
-
-            <div class="deck-section">
-              <div class="deck-label mono">INTERPOLATION TIMELINE  I → A</div>
-              <div class="timeline-controls">
-                <button id="sandbox-play" type="button" class="btn-klein mono">PLAY I → A</button>
-                <input id="sandbox-t" type="range" min="0" max="1" step="0.005" value="1" />
-              </div>
-            </div>
-
-            <div class="deck-section">
-              <div class="deck-label mono">CURATED PRESETS</div>
-              <div class="preset-grid mono">
-                <button type="button" data-lab-preset="identity">IDENTITY I</button>
-                <button type="button" data-lab-preset="rotate60">ROTATE 60°</button>
-                <button type="button" data-lab-preset="shear">SHEAR X</button>
-                <button type="button" data-lab-preset="squeeze">SQUEEZE</button>
-                <button type="button" data-lab-preset="reflect">REFLECT</button>
-                <button type="button" data-lab-preset="singular">SINGULAR</button>
-              </div>
-            </div>
-
-            <div class="deck-section">
-              <div class="deck-label mono">DISPLAY LAYERS &amp; IMAGE PROJECTION</div>
-              <div class="toggle-row mono">
-                <label><input id="toggle-circle" type="checkbox" checked /> Unit Circle</label>
-                <label><input id="toggle-eigen" type="checkbox" checked /> Eigen-Axes</label>
-                <label><input id="toggle-area" type="checkbox" checked /> Det Area</label>
-              </div>
-              <div class="image-proj-bar mono">
-                <label class="img-toggle-label">
-                  <input id="toggle-image" type="checkbox" />
-                  <span>IMAGE MATRIX WINDOW</span>
-                </label>
-                <label class="btn-upload-img" for="lab-image-upload">UPLOAD PHOTO</label>
-                <input id="lab-image-upload" type="file" accept="image/*" hidden />
-              </div>
-            </div>
-
-            <div class="deck-telemetry mono" id="sandbox-telemetry">
-              <div><span>det(A)</span><strong id="lab-det" class="klein-text">+1.86</strong></div>
-              <div><span>tr(A)</span><strong id="lab-trace">+2.60</strong></div>
-              <div><span>rank(A)</span><strong id="lab-rank">2</strong></div>
-              <div><span>λ₁, λ₂</span><strong id="lab-eig">1.30 ± 0.41i</strong></div>
-            </div>
-          </aside>
         </div>
       </div>
     </section>
 
     <!-- =========================================================
-         VOL. 02 · FOURIER EPICYCLES PAVILION (DARK CONTRAST BAND)
+         ACT III · SOLEMN PLAY PHILOSOPHY (DARK CONTRAST BAND)
          ========================================================= -->
-    <section id="fourier" class="fourier-pavilion">
-      <div class="fourier-inner">
-        <div class="fourier-header">
-          <div>
-            <span class="mono label-klein-bright">VOL. 02 · NOW EXHIBITING / FOURIER HARMONICS</span>
-            <h2 class="fourier-title serif">
-              圆周之舞 · <em>Fourier Epicycles</em>
-            </h2>
+    <section id="philosophy" class="hub-philosophy">
+      <div class="hub-philosophy-inner">
+        <span class="mono label-klein-bright">02 / CURATORIAL PHILOSOPHY</span>
+        <h2 class="manifesto-headline serif" style="margin-top:14px;">
+          只想玩数学，<em>不想读数学。</em>
+        </h2>
+        <div class="hub-pillars">
+          <div class="hub-pillar">
+            <span class="hub-pillar-num mono">01 / DIRECT TOUCH</span>
+            <h3 class="serif">先交互，后定义</h3>
+            <p>所有严谨公式静默收纳在折叠抽屉中。一进入展馆即可直接拖动向量、切点与曲线，在零阻力操作里自然看见规律。</p>
           </div>
-          <p class="fourier-sub">
-            任何封闭曲线——哪怕是你随手画下的签名——本质上都是无数个匀速圆周运动的叠加。<strong>直接在右侧黑色画布上画一笔</strong>，松手见证精密圆轮如何重构你的笔迹。
-          </p>
-        </div>
-
-        <div class="fourier-grid">
-          <aside class="fourier-deck">
-            <div class="deck-section">
-              <div class="deck-label mono">HARMONIC CIRCLES (N)</div>
-              <div class="fourier-slider-row mono">
-                <input id="fourier-n" type="range" min="1" max="120" step="1" value="42" />
-                <strong id="fourier-n-val" class="klein-bright-text">N = 42</strong>
-              </div>
-            </div>
-
-            <div class="deck-section">
-              <div class="deck-label mono">ROTATION VELOCITY</div>
-              <div class="fourier-slider-row mono">
-                <input id="fourier-speed" type="range" min="0.2" max="2.5" step="0.1" value="1.0" />
-                <strong id="fourier-speed-val">1.0×</strong>
-              </div>
-            </div>
-
-            <div class="deck-section">
-              <div class="deck-label mono">CURATED CURVES</div>
-              <div class="fourier-presets mono">
-                <button type="button" data-fourier-preset="trefoil">TREFOIL KNOT</button>
-                <button type="button" data-fourier-preset="star">PENTAGRAM</button>
-                <button type="button" data-fourier-preset="infinity">LEMNISCATE ∞</button>
-                <button type="button" data-fourier-preset="monogram">EIGEN "E"</button>
-              </div>
-            </div>
-
-            <div class="fourier-hint mono">
-              <span>FREEHAND MODE ACTIVE</span>
-              <p>在右侧画布按住鼠标左键（或手指）自由画任意一笔，松开瞬间实时计算离散傅里叶变换（DFT）。</p>
-            </div>
-          </aside>
-
-          <div class="fourier-stage">
-            <canvas id="fourier-canvas" class="fourier-canvas"></canvas>
-            <div class="fourier-badge mono">DRAW ANY CURVE HERE · REAL-TIME DFT</div>
+          <div class="hub-pillar">
+            <span class="hub-pillar-num mono">02 / SOLEMN PLAY</span>
+            <h3 class="serif">肃穆的顿悟反馈</h3>
+            <p>拒绝廉价弹窗与积分连击。当亲手校准出维度坍缩或瞬时切线时，只以克莱因蓝光学共振波与四音微绽静默回应。</p>
+          </div>
+          <div class="hub-pillar">
+            <span class="hub-pillar-num mono">03 / 120FPS CRAFT</span>
+            <h3 class="serif">全端原生零依赖</h3>
+            <p>纯原生 WebGL / Canvas 2D 与指数衰减阻尼引擎，针对桌面、iPad（含 Apple Pencil）与手机三档独立打磨，丝滑满帧。</p>
           </div>
         </div>
       </div>
@@ -774,7 +349,7 @@
       <div class="colophon-inner">
         <div class="colophon-top">
           <div>
-            <p class="mono label-klein">EIGEN // GALLERY · MATHEMATICAL MONOGRAPH</p>
+            <p class="mono label-klein">MATH // GALLERY · MATHEMATICAL MONOGRAPH</p>
             <h2 class="serif colophon-title">
               数学的终极秩序，<br /><em>是纯粹的几何之美。</em>
             </h2>
@@ -784,35 +359,35 @@
           </button>
         </div>
         <div class="colophon-volumes mono">
-          <div class="vol-item active">
+          <a href="./linear.html" class="vol-item active">
             <span>VOL. 01</span>
             <strong>LINEAR ALGEBRA</strong>
-            <em>NOW EXHIBITING</em>
-          </div>
-          <div class="vol-item active">
+            <em>ENTER EXHIBITION →</em>
+          </a>
+          <a href="./linear.html#fourier" class="vol-item active">
             <span>VOL. 02</span>
             <strong>FOURIER HARMONICS</strong>
-            <em>NOW EXHIBITING</em>
-          </div>
-          <a href="./calculus.html" class="vol-item active" style="text-decoration:none;color:inherit;">
+            <em>ENTER PAVILION →</em>
+          </a>
+          <a href="./calculus.html" class="vol-item active">
             <span>VOL. 03</span>
             <strong>CALCULUS &amp; FLOW</strong>
-            <em>NOW EXHIBITING →</em>
+            <em>ENTER EXHIBITION →</em>
           </a>
           <div class="vol-item">
             <span>VOL. 04</span>
-            <strong>MANIFOLDS &amp; TOPOLOGY</strong>
+            <strong>PROBABILITY &amp; TOPOLOGY</strong>
             <em>UPCOMING</em>
           </div>
         </div>
         <div class="colophon-bottom mono">
-          <span>BUILT FOR MATHEMATICAL INTUITION</span>
-          <span>IKB #002FA7 · EXPONENTIAL DAMPING · WEBGL2 HOLOGRAPHY</span>
+          <span>MATH // GALLERY — ZERO-DEPENDENCY VANILLA ES MODULES · WEBGL + CANVAS 2D</span>
+          <span>IKB #002FA7 · EXPONENTIAL DAMPING · DESKTOP · IPAD · MOBILE</span>
         </div>
       </div>
     </footer>
   </main>
 
-  <script type="module" src="./src/app.js"></script>
+  <script type="module" src="./src/hubApp.js"></script>
 </body>
 </html>

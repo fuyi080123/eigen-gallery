@@ -638,7 +638,16 @@ function cacheLayoutMetrics() {
 
 cacheLayoutMetrics();
 onStableResize(cacheLayoutMetrics);
-window.addEventListener('load', cacheLayoutMetrics, { passive: true });
+window.addEventListener(
+  'load',
+  () => {
+    cacheLayoutMetrics();
+    if (window.location.hash && document.querySelector(window.location.hash)) {
+      setTimeout(() => scrollEngine.scrollTo(window.location.hash), 80);
+    }
+  },
+  { passive: true }
+);
 
 scrollEngine.onUpdate(({ scrollY, velocity, progress, dt }) => {
   // 1. Feed damped scroll state into GPU contour field & holographic hero
